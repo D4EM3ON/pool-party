@@ -1,6 +1,6 @@
 # Prompts
 
-The questions and follow-ups, taken from the Claude Code conversations, that produced [`EXTRA_PAVA_FUNCTIONS.md`](../EXTRA_PAVA_FUNCTIONS.md) and the plots under [`src/_best/`](../src/_best/). Prompts are quoted as written, in order. Dates are local time.
+The questions and follow-ups, taken from the Claude Code conversations, that produced [`EXTRA_PAVA_FUNCTIONS.md`](../EXTRA_PAVA_FUNCTIONS.md) , the plots under [`src/_best/`](../src/_best/) and the report figures and tables under [`src/_report/`](../src/_report/). Prompts are quoted as written, in order. Dates are local time.
 
 ## `EXTRA_PAVA_FUNCTIONS.md`
 
@@ -107,3 +107,47 @@ The result is one `figure-<dataset>-seconds.png` and one `figure-<dataset>-kilob
    The averaging was reduced to the mean of `median`, `min`, `max` and `kilobytes` per (PKG, N), keeping only N reached on every dataset.
 
 The result is one `figure-<dataset>-pred.png` per dataset, plus `figure-overall-pred.png`.
+
+## `src/_report/`
+
+Main prompts only; small follow-ups (text size, sorting, wording) are left out.
+
+### 2026-11-19 — `plots.r`
+
+1. Creating the folder, with the up/down figure:
+   > could we add a plot for iso pava that plots only up and down, same thing for stats and monotone? maybe add like a src/_report?
+
+2. Complexity figure:
+   > can you add to my src/_report a plot to make this?
+   >
+   > % TODO JUSTIN: add graphique with one line linear, one line quadratic, one line cubic, with like quadprog, stats, monotone::monotone
+
+   > add the figure-complexity-up-ref.png. dont make it just up, but choose the worst case scenario for all 3 please
+
+### 2026-11-22 — Reference lines, time and space
+
+3. > for the 3 graphics i have at the beginning of the report (O(n), O(n^2), O(n^3)) can you remove the space, make it only on 1 dataset, and add a line ref for every O? like add line ref for n, n^2, n^3
+   >
+   > furthermore, for the graphics we put in the report, make it N³ instead of N^3, and same thing for N^2 please
+
+   > for the first graphic (with the n n^2 and n^3 functions), can we show both space and time please? so like two graphs in that image, one of space, one of time
+
+### 2026-11-26 — `tables.r`, and a simpler `plots.r`
+
+4. Small N table on the labels data:
+   > can you add a subsubsection in the report presenting this, then generate a function that will print out necessary info for a table like time = 0.01 but instead will be with N = 10^0, 10^1 and 10^2 because it will be rare we have more labels than this
+
+   > can you explain to me what the overall is and how it is calculated? maybe you could also add it to tables.r in _report
+
+5. Simplifying:
+   > you can remove the latex rows printed, they are not relevant and clutter up the tables.r. we want to keep it as simple and concise please
+
+   > for plots.r, is there any way you can make it more concise and cleaner, kind of like tables.r?
+
+### 2026-12-03 — `data.r`
+
+6. Measuring quadprog for the small N table:
+   > can we add quadprog to our table 5 please?
+
+7. Reading the data instead of building it in the plot calls:
+   > for figure 2 and 3 calls, why do we add labels = data.table with data we produce? that is not good... we want to read the data only

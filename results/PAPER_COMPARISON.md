@@ -71,9 +71,11 @@ Memory-wise, the original implementation takes up less memory than the legacy ve
 | `jbkpava()` | 2017 | C | Yes | $2n$ | $3n$ | No | 1 | $k$ |
 | `monotone()` | 2019 | C | Yes | - | $n$ | No | $k$ | $k$ |
 | `intcox()` | 2007 | C | Yes | $2n$ | $n$ | No | 0 | $k$ |
-| `isoreg_dp()` | 2026 | C++ | No | $n$ | $n$ | No | 0 | $k$ |
+| `isoreg_dp()` | 2026 | C++ | Yes\*\* | - | $n$ | No | 0 | $k$ |
 | `isoMean()` (`logcondens`)\* | 2006 | R | Yes | $3n$ | - | No | 0 | $k$ |
 | `nnmaxheap_C()` (`orthoMTL`)\* | 2026 | R | No | $2n$ | - | No | 0 | $k$ |
 | `monoSmooth_pava()` (`sffdr`) | 2026 | C++ | No | $2n$ | $n$ | No | 0 | $k$ |
 
 \* For these two R functions, $n$ of the auxiliary floats hold block indices, as their index vectors are stored as doubles in R.
+
+\*\* The original `directlabels::isoreg_dp()` does not allow weights. This row describes `isoreg_dp_weights()`, the weighted C version of it in `monotone.iterations`.

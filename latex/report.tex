@@ -337,7 +337,7 @@ We use the notation of \citet{busing2022monotone} for the Checks columns, which 
         \texttt{intcox:::intcox.pavaC()} & 2007 & C & Yes & $2n$ & $n$ & No & 0 & $k$ \\
         \texttt{sffdr::monoSmooth\_pava()} & 2026 & C++ & No & $2n$ & $n$ & No & 0 & $k$ \\
         \texttt{orthoMTL::nnmaxheap\_C()} & 2026 & R & No & $2n$ & -- & No & 0 & $k$ \\
-        \texttt{directlabels::isoreg\_dp()} & 2026 & C++ & No & $n$ & $n$ & No & 0 & $k$ \\
+        \texttt{directlabels::isoreg\_dp()} & 2026 & C++ & Yes$^{1}$ & -- & $n$ & No & 0 & $k$ \\
         \bottomrule
     \end{tabular}
     \caption{\centering Implementation details of the functions that are linear in space and time on every dataset, extending Table 2 of \citet{busing2022monotone}. Functions above the middle rule are from that table, functions below it are our additions. Both blocks are sorted by auxiliary floats, then auxiliary integers, with the fewest at the bottom.}
@@ -347,6 +347,8 @@ We use the notation of \citet{busing2022monotone} for the Checks columns, which 
         The columns and notation are the ones of \citet{busing2022monotone}. Year and language are those of the original implementation. All \texttt{monotone::legacy} functions (see Table~\ref{tab:complexity}) are however now implemented in C.
 
         For the two R functions (\texttt{logcondens::isoMean()} and \texttt{orthoMTL::nnmaxheap\_C()}), $n$ of the auxiliary floats hold block indices, as their index vectors are stored as doubles in R.
+
+        $^{1}$ The original \texttt{directlabels::isoreg\_dp()} does not allow weights. This row describes \texttt{isoreg\_dp\_weights()}, the weighted C version of it in our \href{https://github.com/tdhock/monotone.iterations}{\texttt{monotone.iterations}}.
     }
 \end{table}
 
@@ -387,14 +389,62 @@ The next table presents the detailed results of the linear functions in terms of
     }
 \end{table}
 
-% Here, we see that the best overall performance in terms of time is achieved by \texttt{directlabels::\allowbreak isoreg\_dp()} (performed best under all but two datasets), while the best performance in terms of space is achieved by \texttt{UniIsoRegression::reg\_1d()}.
+Here, we see that the best overall performance is achieved by \texttt{monotone::\allowbreak monotone()}, followed quite closely by \texttt{directlabels::isoreg\_dp()}. We even see that this last function outperforms \texttt{monotone::\allowbreak monotone()} on the \textbf{up} and \textbf{cliff} datasets.
 
-% It is interesting to note that under the \textbf{zigzag} dataset, \texttt{monotone::monotone()} was the best in time, while under the \textbf{normal} dataset, \texttt{monotone::monotone()} was the best, while \texttt{monotone::legacy(1)}, \texttt{monotone::\allowbreak legacy(9)} and \texttt{monotone::legacy(11)} performed worse than the best but still better than the overall best.
+It is interesting to note that even if we previously had both \texttt{orthoMTL::nmaxheap\_C()} and \texttt{logcondens::\allowbreak isoMean()} as functions that were linear, we can see that their performances are significantly lower compared to the other functions. Indeed, we see that \texttt{logcondens::isoMean()} is up to 60 times slower than \texttt{monotone::monotone()} on the overall result. There is therefore here a non negligible constant factor affecting their performance.
 
-% It is also interesting that \texttt{UniIsoRegression::reg\_1d()} performs best in terms of space across all datasets. This seems particular, as we can see in our Table~\ref{tab:busing-extended} that it has the highest amount of both auxiliary floats and integers. This would seem to indicate that 
+We can see this in the following graphic, which shows the time of the \texttt{logcondens::isoMean()}, \texttt{fdrtool::monoreg()} and \texttt{monotone::monotone()} functions on the \textbf{labels} dataset. We used these three functions as one was the slowest overall, one was the fastest overall and one was more in the middle, to show graphically the differences (of a constant factor) between them.
 
-% TODO JUSTIN: analyze the table 4: why is directlabels better for time compared to monotone? why is it better in space, and why is UniIsoRegression the best there?
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{figure-linear-ref.png}
+    \caption{\centering Time of \texttt{logcondens::isoMean()}, \texttt{fdrtool::monoreg()} and \texttt{monotone::monotone()} on the \textbf{labels} dataset, with a linear ($N$) reference complexity. The grey line is the limit of 0.01 seconds used in Table~\ref{tab:best-n}.}
+    \label{fig:linear-labels}
+\end{figure}
 
+\subsubsection{Labels application}
+So, all of this is nice and interesting. However, how does this actually hold up against real-world labels, where their count will rarely go above 100? This is the goal of the next table, to show the time it takes each function on our \textbf{labels} dataset over $N \in \{2, 11, 101\}$
+
+\begin{table}[H]
+    \centering
+    \small
+    \rowcolors{3}{gray!12}{white}
+    \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        Function & $N = 2$ & $N = 11$ & $N = 101$ \\
+        \midrule
+        \texttt{monotone::monotone()} & 1.39 & 1.49 & 1.91 \\
+        \texttt{UniIsoRegression::reg\_1d()} & 1.77 & 1.78 & 2.33 \\
+        \texttt{pooled\_pava()} & 1.88 & 1.95 & 2.42 \\
+        \texttt{inplace\_pava()} & 1.96 & 1.96 & 2.50 \\
+        \texttt{fitm()} & 1.92 & 1.86 & 2.71 \\
+        \texttt{sffdr::monoSmooth\_pava()} & 1.84 & 1.92 & 2.72 \\
+        \texttt{directlabels::isoreg\_dp()} & 2.95 & 3.00 & 3.65 \\
+        \texttt{intcox:::intcox.pavaC()} & 2.36 & 2.57 & 3.89 \\
+        \texttt{fdrtool::monoreg()} & 17.99 & 18.27 & 21.44 \\
+        \texttt{orthoMTL::nnmaxheap\_C()} & 4.54 & 6.51 & 23.61 \\
+        \texttt{logcondens::isoMean()} & 2.56 & 6.84 & 46.73 \\
+        \texttt{quadprog::solve.QP()} & 9.50 & 11.68 & 884.25 \\
+        \bottomrule
+    \end{tabular}
+    \caption{\centering Time, in microseconds, that each function of Table~\ref{tab:busing-extended}, as well as \texttt{quadprog::solve.QP()}, takes on the \textbf{labels} dataset for small $N$. Functions are sorted by the time at $N = 101$, with the best at the top.}
+    \label{tab:labels-small-n}
+    \captionsetup{font=footnotesize}
+    \caption*{Times are the median time, averaged over 10 runs.}
+\end{table}
+
+The time of a function can be seen as a fixed cost per call plus a cost per element. For large $N$, only the cost per element matters, while for the small $N$ of this table, the fixed cost dominates. This explains why the ranking is not the same as in Table~\ref{tab:best-n}, even though \texttt{monotone::monotone()} remains the fastest in both.
+
+\texttt{directlabels::isoreg\_dp()}, second overall for large $N$, is only seventh here, taking about twice the time of \texttt{monotone::monotone()}: it has a low cost per element but a higher fixed cost. \texttt{UniIsoRegression::\allowbreak reg\_1d()} is the opposite, going from middle-of-pack to second. \texttt{fdrtool::monoreg()} is the extreme case of a fixed cost: its time barely changes between $N = 2$ and $N = 101$, but is more than ten times that of \texttt{monotone::monotone()}.
+
+\texttt{orthoMTL::nnmaxheap\_C()} and \texttt{logcondens::isoMean()} behave differently: they are not far from the other functions at $N = 2$, but their time is already multiplied by 5 and 18 at $N = 101$, where they are the slowest of the linear functions. They are the two functions of Table~\ref{tab:busing-extended} written in \textsf{R}, and their cost per element is high enough to show even for a hundred elements.
+
+\texttt{quadprog::solve.QP()}, which is cubic in time, is added to the table for comparison. It is already the second slowest at $N = 2$ and $N = 11$, and at $N = 101$ it takes almost a millisecond, about 19 times the time of the slowest linear function.
+
+In practice, every linear function takes less than 50 microseconds at $N = 101$, so for the number of labels we usually have in a plot, the choice between them makes very little difference in absolute time.
+
+\subsection{Recommendation}
+Considering all these results, we recommend using \texttt{monotone::monotone()} for all isotonic regression tasks, as it consistently shows the best performance across different datasets and problem sizes. According to Table~\ref{tab:busing-extended}, it is also amongst the functions that takes the least memory. Since it is the best % TODO Justin: continue
 
 \appendix
 \subsection{Appendix}
