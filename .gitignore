@@ -1,6 +1,8 @@
 # Claude
 CLAUDE.md
 .claude
+CONTEXT.md
+docs/adr/
 
 # Gitlab runner
 builds/
@@ -22,3 +24,4 @@ data/figures/
 *.fls
 *.fdb_latexmk
 *.synctex.gz
+

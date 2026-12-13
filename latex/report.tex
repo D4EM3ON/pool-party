@@ -333,10 +333,8 @@ We use the notation of \citet{busing2022monotone} for the Checks columns, which 
         \texttt{inplace\_pava()} & 2016 & Python & Yes & -- & $n$ & No & 1 & $k$ \\
         \texttt{monotone::monotone()} & 2019 & C & Yes & -- & $n$ & No & $k$ & $k$ \\
         \midrule
-        \texttt{logcondens::isoMean()} & 2006 & R & Yes & $3n$ & -- & No & 0 & $k$ \\
         \texttt{intcox:::intcox.pavaC()} & 2007 & C & Yes & $2n$ & $n$ & No & 0 & $k$ \\
-        \texttt{sffdr::monoSmooth\_pava()} & 2026 & C++ & No & $2n$ & $n$ & No & 0 & $k$ \\
-        \texttt{orthoMTL::nnmaxheap\_C()} & 2026 & R & No & $2n$ & -- & No & 0 & $k$ \\
+        \texttt{sffdr::monoSmooth\_pava()} & 2026 & C++ & No & $4n$ & $2n$ & No & 0 & $k$ \\
         \texttt{directlabels::isoreg\_dp()} & 2026 & C++ & Yes$^{1}$ & -- & $n$ & No & 0 & $k$ \\
         \bottomrule
     \end{tabular}
@@ -346,7 +344,7 @@ We use the notation of \citet{busing2022monotone} for the Checks columns, which 
     \caption*{
         The columns and notation are the ones of \citet{busing2022monotone}. Year and language are those of the original implementation. All \texttt{monotone::legacy} functions (see Table~\ref{tab:complexity}) are however now implemented in C.
 
-        For the two R functions (\texttt{logcondens::isoMean()} and \texttt{orthoMTL::nnmaxheap\_C()}), $n$ of the auxiliary floats hold block indices, as their index vectors are stored as doubles in R.
+        All functions here were implemented in our \href{https://github.com/tdhock/monotone.iterations}{\texttt{monotone.iterations}} library, an extension from the original \texttt{monotone}. We have not added to this table either \texttt{logcondens::isoMean()} or \texttt{orthoMTL::nnmaxheap\_C()}, as we have not implemented them in this package.
 
         $^{1}$ The original \texttt{directlabels::isoreg\_dp()} does not allow weights. This row describes \texttt{isoreg\_dp\_weights()}, the weighted C version of it in our \href{https://github.com/tdhock/monotone.iterations}{\texttt{monotone.iterations}}.
     }
@@ -443,7 +441,7 @@ The time of a function can be seen as a fixed cost per call plus a cost per elem
 
 In practice, every linear function takes less than 50 microseconds at $N = 101$, so for the number of labels we usually have in a plot, the choice between them makes very little difference in absolute time.
 
-\subsection{Recommendation}
+\subsection{Conclusion}
 Considering all these results, we recommend using \texttt{monotone::monotone()} for all isotonic regression tasks, as it consistently shows the best performance across different datasets and problem sizes. According to Table~\ref{tab:busing-extended}, it is also amongst the functions that takes the least memory. Since it is the best % TODO Justin: continue
 
 \appendix

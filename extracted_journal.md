@@ -1,12 +1,59 @@
 # Journal entries for the Pool Party project
 
-## Total hours currently worked : 192 h (71.1 %)
+## Total hours currently worked : 225 h (83.3 %)
 
-## Total hours worked this week : 2 h
+## Total hours worked this week : 15 h
 
-## 2026-11-24: 2h
+## 2026-12-11: 2h
+### Description:
+- Rencontre Pr Hocking
+- Work on présentation
+
+## 2026-12-10: 3h
+### Description:
+- Wrap up script
+- Continue working on report
+- Start working on rapport PFE
+
+## 2026-12-09: 2h
+### Description:
+- Work on script for presentation
+
+## 2026-12-08: 3h
+### Description:
+- Fix comments on v1 of presentation
+- Work on presentation script
+
+## 2026-12-07: 5h
+### Description:
+- Travail sur v1 de la présentation en PPT
+- Ajustement de certaines parties du rapport
+- Ajout de SFFDR à monotone.iterations
+
+## 2026-12-06: 4h
+### Description:
+- Travail sur v1 de la présentation en PPT
+
+## 2026-12-04: 2h
+### Description:
+- Préparation à la rencontre
+- Rencontre Pr Hocking
+
+## 2026-12-03: 4h
 ### Description:
 - Continue working on report
+- Continue working on presentation
+
+## 2026-11-26: 6h
+### Description:
+- Continue working on report
+- Continue planning for presentation
+- Rencontre Pr Hocking
+
+## 2026-11-24: 4h
+### Description:
+- Continue working on report
+- Start planning presentation + final report + video
 
 ## 2026-11-22: 3h
 ### Description:

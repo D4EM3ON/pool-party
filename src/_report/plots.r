@@ -39,7 +39,7 @@ read_refs <- function(packages, data_names, dirs = packages) {
 # `legend = FALSE`
 save_plot <- function(
   name, meas, refs, facet = NULL, legend = TRUE, seconds = 1, ylab = "",
-  width = 8, height = 4
+  xlab = "N", width = 8, height = 4
 ) {
   # exponents as superscripts (N², N³)
   refs <- copy(refs)[
@@ -86,6 +86,7 @@ save_plot <- function(
       scale_y_log10(ylab) +
       # room to the right of the lines for the names of the functions
       scale_x_log10(
+        xlab,
         breaks = 10^seq(1, 7, by = 2),
         expand = expansion(c(0.05, if (legend) 0.05 else 0.75))
       )
@@ -113,6 +114,21 @@ save_plot(
   ylab = "seconds"
 )
 
+# Same figure, with the datasets named in French
+data_fr <- c(up = "montantes", down = "descendantes")
+d_fr <- lapply(
+  list(meas = d$meas, refs = d$refs[shown_refs, on = .(DATA, PKG, fun.name)]),
+  function(dt) copy(dt)[, Données := data_fr[DATA]]
+)
+save_plot(
+  "figure-up-down-ref-fr",
+  d_fr$meas,
+  d_fr$refs,
+  facet = facet_grid(. ~ Données, labeller = label_both),
+  legend = FALSE,
+  ylab = "seconds"
+)
+
 # Space and time on up of a linear, a quadratic and a cubic function
 d <- read_refs(c("monotone", "stats", "quadprog"), "up")
 shown_refs <- data.table(
@@ -128,6 +144,16 @@ save_plot(
   legend = FALSE
 )
 
+# Same figure, with the x axis named in French
+save_plot(
+  "figure-complexity-worst-ref-fr",
+  d$meas,
+  d$refs[shown_refs, on = .(PKG, unit, fun.name)],
+  facet = facet_wrap(~unit, scales = "free"),
+  legend = FALSE,
+  xlab = "Nombre d'étiquettes"
+)
+
 # Time on labels of three linear functions, with the time limit used for the
 # largest N of the linear functions table
 d <- lapply(
@@ -139,4 +165,20 @@ save_plot(
   d$meas,
   d$refs[PKG == "monotone" & fun.name == "N"],
   seconds = 0.01, ylab = "seconds", width = 7, height = 4.5
+)
+
+# Time on labels of a cubic and a linear function
+d <- lapply(
+  read_refs(c("quadprog", "monotone"), "labels"),
+  function(dt) dt[unit == "seconds"]
+)
+shown_refs <- data.table(
+  PKG = c("quadprog", "monotone"),
+  fun.name = c("N^3", "N")
+)
+save_plot(
+  "figure-quadprog-monotone-ref",
+  d$meas,
+  d$refs[shown_refs, on = .(PKG, fun.name)],
+  legend = FALSE, ylab = "seconds", width = 7, height = 4.5
 )
