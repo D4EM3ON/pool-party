@@ -1,8 +1,15 @@
 # Journal entries for the Pool Party project
 
-## Total hours currently worked : 234 h (86.7 %)
+## Total hours currently worked : 243 h (90.0 %)
 
-## Total hours worked this week : 24 h
+## Total hours worked this week : 33 h
+
+## 2026-12-13: 9h
+### Description:
+- Wrap up rapport PFE
+- Pratiquer présentation
+- Continue working on article
+- Start working on video
 
 ## 2026-12-12: 9h
 ### Description:
@@ -10,6 +17,7 @@
 - Wrap up presentation script
 - Practice presentation
 - Split PR monotone.iterations for sffdr
+- Work on rapport de PFE (finir introduction, faire revue de littérature)
 
 ## 2026-12-11: 2h
 ### Description:
