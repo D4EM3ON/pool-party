@@ -285,6 +285,22 @@ Face à toutes ces considérations, nous avons recommandé d’utiliser `monoton
 
 *La conclusion effectue un retour sur ce travail. Expliquez les problèmes rencontrés lors de la réalisation de votre projet. Il est souhaitable de mentionner les perspectives de développements futurs.*
 
+Ce projet cherchait la fonction de régression isotone la plus efficace pour le placement d’étiquettes. Nous avons mesuré 31 fonctions en temps et en espace sur six jeux de données, validé leurs résultats contre ceux de la programmation quadratique, puis comparé en détail les fonctions linéaires entre elles. Il en ressort que `monotone::monotone()` est le meilleur choix : elle est linéaire sur toutes les données, la plus rapide pour les grandes comme pour les petites tailles, et parmi les plus économes en mémoire auxiliaire. Le projet a aussi montré qu’elle n’est pas la seule fonction linéaire, et que trois des fonctions évaluées retournent de mauvais résultats sur certaines données.
+
+Quelques problèmes ont été rencontrés en cours de route :
+
+- Le nombre de fonctions à évaluer a presque doublé par rapport à l’estimation initiale (31 au lieu de 16), ce qui a pris beaucoup plus de temps que prévu et a forcé à réorienter le deuxième objectif.
+
+- Plusieurs paquets sont archivés ou absents de CRAN, et leur installation a demandé des étapes manuelles qu’il a fallu documenter.
+
+- Une des implémentations décrites par Busing (2022), celle de Van Waning (1976), est restée introuvable, même après avoir écrit à l’auteur.
+
+- Le projet a changé de direction quelques fois avant d’arriver à la comparaison présentée ici.
+
+- Quelques fonctions retournent des erreurs sur certains types de données : `sandwich::pava.blocks()` fait déborder la pile sur le jeu Falaises, et `UniIsoRegression::reg_1d()` ainsi que sa traduction `monotone::legacy(13)` donnent un mauvais résultat dans certains cas. Il a fallu les repérer, en trouver la cause et les documenter.
+
+Trois limites restent à lever dans de futurs travaux. La linéarité de `monotone::monotone()` est établie empiriquement, et une preuve formelle reste à faire. La mémoire allouée directement en C n’est pas forcément mesurée, donc les complexités en espace gagneraient à être vérifiées par une lecture du code source de toutes les fonctions, comme nous l’avons fait pour celles du tableau 1. Enfin, les fonctions sont mesurées dans leur langage d’origine : les traduire dans un langage commun, comme nous avons commencé à le faire dans `monotone.iterations`, permettrait de séparer l’effet de l’algorithme de celui du langage. Du travail reste aussi à faire dans `monotone.iterations` : le paquet compte le nombre d’itérations que fait chaque implémentation, et il resterait à établir le nombre minimal théorique d’itérations sur un jeu de données précis, pour voir à quel point chaque fonction s’en approche. La suite la plus directe du projet est de terminer l’article rédigé avec le professeur Hocking et d’utiliser `monotone::monotone()` pour le placement d’étiquettes dans *directlabels* et *animint2*.
+
 # Annexes
 
 *Ces sections sont optionnelles. On met ici tout ce qui est trop lourd pour être intégré dans le texte. On peut y mettre par exemple, des bouts de code ou d’algorithme qui sont trop long pour le texte. On peut y mettre le mandat original ainsi que les documents produits en cours de projets.*

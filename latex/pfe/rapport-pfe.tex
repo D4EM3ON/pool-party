@@ -2,6 +2,7 @@
 
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
+\usepackage{natbib}
 \usepackage[french]{babel}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{graphicx}
@@ -10,7 +11,6 @@
 \usepackage{tabularx}
 \usepackage{float}
 \usepackage{caption}
-\usepackage{natbib}
 \usepackage[hidelinks]{hyperref}
 
 % Figures du projet, produites par src/_report/plots.r
@@ -148,7 +148,7 @@ Important :
   Dire mémoire en C pas forcément mesurée en dehors des fonctions analysées dans notre extension du tableau 2 de Busing
 \end{itemize}
 
-\subsubsection{Introduction au sujet}
+\subsection{Introduction au sujet}
 
 La régression isotone consiste à trouver la suite non décroissante qui s'ajuste le mieux à une suite de valeurs. L'algorithme PAVA (Pool Adjacent Violators Algorithm) la calcule en ajoutant les points un à un, chacun comme un bloc : tant que le dernier bloc a une moyenne plus petite que celle du bloc précédent, les deux sont fusionnés à leur moyenne pondérée. Le placement d'étiquettes s'y ramène par des opérations linéaires triviales. On soustrait des positions cibles l'espace minimal cumulé entre les étiquettes, on applique la régression isotone, on tronque le résultat aux bornes du graphique, puis on rajoute l'espace soustrait. Le choix de la fonction de régression isotone détermine donc l'efficacité du placement au complet.
 
@@ -396,20 +396,31 @@ Face à toutes ces considérations, nous avons recommandé d'utiliser \texttt{mo
 
 \emph{La conclusion effectue un retour sur ce travail. Expliquez les problèmes rencontrés lors de la réalisation de votre projet. Il est souhaitable de mentionner les perspectives de développements futurs.}
 
-\section{Annexes}
+Ce projet cherchait la fonciton de régression isotone la plus efficace pour le placement d'étiquettes. Nous avons mesuré 31 fonctions en temps et en espace sur six jeux de données, validé leurs résultats contre ceux de la programmation quadratique, puis comparé en détail les fonctions linéaires entre elles. Il en ressort que \texttt{monotone::monotone()} est le meilleur choix: elle est linéaire sur toutes les données, la plus rapide globalement pour les grandes comme petites tailles de vecteurs et parmi les plus économes en mémoire auxiliaire. Le projet a aussi montré qu'elle n'était pas la seule fonction linéaire, et que trois des fonctions évaluées retournent de mauvais résultats sur certaines données.
 
-\emph{Ces sections sont optionnelles. On met ici tout ce qui est trop lourd pour être intégré dans le texte. On peut y mettre par exemple, des bouts de code ou d'algorithme qui sont trop long pour le texte. On peut y mettre le mandat original ainsi que les documents produits en cours de projets.}
+Quelques problèmes ont été rencontrés en cours de route:
+\begin{itemize}
+  \item Le nombre de fonctions à évaluer a presque doublé par rapport à l'estimation initiale (31 au lieu de 16), ce qui a pris beaucoup plus de temps que prévu et a forcé à réorienter le deuxième objectif.
+  \item Plusieurs paquets sont archivés ou absents de CRAN, et leur installation a demandé des étapes manuelles qu'il a fallu documenter.
+  \item Une des implémentations décrites par \citet{busing2022monotone}, celle de Van Waning (1976), est restée introuvable, même après avoir écrit à l'auteur.
+  \item Le projet a changé de direction quelques fois avant d'arriver à la comparaison présentée ici.
+  \item Quelques fonctions analysées retournent des erreurs sur certains types de données: \texttt{\allowbreak sandwich::pava.blocks()} fait déborder la pile sur le jeu falaises, et \texttt{UniIsoRegression::\allowbreak reg\_1d()} et sa traduction \texttt{monotone::legacy(13)} donnent un mauvais résultat dans certains cas. Il a fallu les repérer, en trouver la cause et les documenter.
+\end{itemize}
+
+Trois limites restant à lever dans de futurs travaux. La linéarité de \texttt{monotone::monotone()} est établie empiriquement, mais une preuve formelle pourrait être intéressante. La mémoire allouée directement en C n'est pas forcément mesurée, donc les complexités en espace gagneraient à être vérifiées par une lecture attentive du code source de toutes les fonctions, comme nous l'avons fait pour celles du tableau \ref{tab:tab-2-busing}. Enfin, les fonctions sont mesurées dans leur langage d'origine: les traduire dans un langage commun, comme nous avons commencé à le faire avec \texttt{monotone.iterations}, permettrait de séparer l'effet de l'algorithme de celui du langage. 
+
+Du travail reste aussi à faire dans \texttt{monotone.iterations}: le paquet compte le nombre d'itérations que fait chaque implémentation, et il serait intéressant d'établir formellement le nombre minimal théorique d'itérations sur un jeu de données précis, pour voir à quel point chaque fonction s'en approche. 
+
+La suite la plus directe du projet est d'utiliser \texttt{monotone::monotone()} pour le placement d'étiquettes dans \emph{directlabels} et \emph{animint2}.
 
 \section{Références}
 
-\emph{Incluez la bibliographie ici et toutes les références que vous utilisez dans votre rapport.}
-
-% Les références sont dans references.bib
 \renewcommand{\bibsection}{}
+
 \bibliographystyle{abbrvnat}
-% Références en anglais : évite « and » et « URL » avec la ponctuation française
+
 \begin{otherlanguage}{english}
-\bibliography{references}
+  \bibliography{references}
 \end{otherlanguage}
 
 \end{document}
