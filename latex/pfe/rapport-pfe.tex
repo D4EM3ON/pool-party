@@ -48,10 +48,6 @@
 
 \section{Introduction}
 
-\emph{L'introduction présente d'abord clairement le thème du projet et fait une mise en contexte. En particulier, elle énonce la pertinence du sujet en rapport avec votre formation et situe ce projet par rapport à ce qui existe (si pertinent).}
-
-\emph{Puis, les objectifs généraux et spécifiques du projet fixés au début du projet sont exprimés clairement. Parler de l'atteinte ou non des objectifs. En plus des objectifs, parler des livrables qui avaient été fixés au début du projet. S'il y a des écarts entre vos livrables et ceux attendus, expliquez les écarts.}
-
 Dans un graphique statistique où plusieurs courbes sont tracées, la façon la plus lisible d'identifier chacune est d'écrire son nom au bout de la courbe. Sans traitement, ces étiquettes se retrouvent souvent les unes sur les autres. Il faut donc les déplacer pour qu'elles ne se chevauchent plus et restent dans la zone du graphique, tout en les gardant le plus près possible de leur courbe. Les paquets R \emph{directlabels} \citep{directlabels} et \emph{animint2} \citep{animint2}, maintenus par le professeur Toby Dylan Hocking, calculent ces positions par programmation quadratique, cubique en temps et quadratique en espace selon le nombre d'étiquettes. Cependant, ce problème se ramène à une régression isotone : trouver la suite non décroissante qui s'ajuste le mieux à une suite de valeurs. Elle se résout en temps linéaire avec l'algorithme PAVA (\emph{Pool Adjacent Violators Algorithm}), qui parcourt les données et fusionne à leur moyenne les blocs voisins qui sont dans le mauvais ordre.
 
 Cet algorithme est assez simple pour que des dizaines de paquets en aient leur propre implémentation, et elles ne se valent pas toutes : leur complexité spatiale et temporelle va de linéaire à cubique, et une même fonction peut être linéaire sur des données et quadratiques sur d'autres. Deux travaux servent de point de départ. de Leeuw, Hornik et Mair \citeyearpar{de2009isotone} dressent la liste des implémentations de PAVA alors disponibles en R, mais sans les comparer : leur article ne mesure ni leur complexité spatiale ni temporelle. \citet{busing2022monotone} propose une implémentation linéaire et la compare en détail à d'autres, mais sa comparaison laisse de côté plusieurs fonctions de la liste de 2009 et, forcément, celles parues depuis. Notre projet se dédie donc à répondre à la question : quelle fonction en R, disponible sur CRAN \citep{R}, est la plus rapide et prend le moins de mémoire?
@@ -85,21 +81,17 @@ Le troisième objectif est atteint. Le rapport des résultats est un article ré
 
 \section{Revue de littérature}
 
-\emph{Cette section fait une revue des documents que vous avez consulté qui traitent du même sujet ou qui ont servi de base à votre sujet. Tous ces documents doivent être cités dans le texte et se retrouver dans la bibliographie.}
-
-\emph{Si pertinent, elle fait aussi une revue des systèmes existants similaires à celui que vous avez conçu. Vous devez justifier l'utilisation ou la non-utilisation de ces systèmes pour concevoir le vôtre.}
-
 Notre projet s'appuie sur deux articles du Journal of Statistical Software, le premier pour sa liste des implémentations de PAVA en R, le second pour sa comparaison détaillée de plusieurs d'entre elles.
 
 \subsection{de Leeuw, Hornik et Mair (2009)}
 
 de Leeuw, Hornik et Mair \citeyearpar{de2009isotone} présentent le paquet isotone et sa fonction \texttt{gpava()}, une version généralisée de PAVA. Nous avons principalement étudié le tableau 1 de cet article, qui recense les implémentations de PAVA alors disponibles en R : 11 paquets, avec pour chacun le paquet dans lequel elle est disponible, le nom de la fonction, si la fonction est exportée ou interne au paquet, une description rapide et le langage du calcul (R, C ou Fortran).
 
-Ce tableau est le point un des points de départ du nôtre : il nous a donné la première liste de fonctions à évaluer. Par contre, il ne fait que les recenser : aucune fonction n'est mesurée, et la seule remarque sur leur performance qui l'accompagne est que celles écrites en C ou en Fortran devraient être plus rapides sur de grands vecteurs. Leur complexité en temps et en espace restait donc à établir.
+Ce tableau est un des points de départ du nôtre : il nous a donné la première liste de fonctions à évaluer. Par contre, il ne fait que les recenser : aucune fonction n'est mesurée, et la seule remarque sur leur performance qui l'accompagne est que celles écrites en C ou en Fortran devraient être plus rapides sur de grands vecteurs. Leur complexité en temps et en espace restait donc à établir.
 
 \subsection{Busing (2022)}
 
-\citet{busing2022monotone} part du constat qu'un algorithme linéaire ne garantit pas une implémentation linéaire, ni une implémentation rapide. Il identifie deux décisions d'implémentation qui déterminent la complexité. La première est la façon de gérer les blocs fusionnés~(TODO JUSTIN : expliquer PAVA?) : soit le vecteur résultat est mis à jour à chaque fusion (mises à jour directes), soit les valeurs des blocs sont gardées dans un vecteur séparé et étendues à la fin. La deuxième est la direction et la portée de la vérification des violations : vers l'avant ou vers l'arrière, sur un seul voisin ou sur autant de voisins que nécessaires. Sa fonction \texttt{monotone()} fait les vérifications sur plusieurs voisins dans les deux directions, en commençant par l'avant, ce qui évite de refaire des opérations.
+\citet{busing2022monotone} part du constat qu'un algorithme linéaire ne garantit pas une implémentation linéaire, ni une implémentation rapide. Il identifie deux décisions d'implémentation qui déterminent la complexité. La première est la façon de gérer les blocs fusionnés : soit le vecteur résultat est mis à jour à chaque fusion (mises à jour directes), soit les valeurs des blocs sont gardées dans un vecteur séparé et étendues à la fin. La deuxième est la direction et la portée de la vérification des violations : vers l'avant ou vers l'arrière, sur un seul voisin ou sur autant de voisins que nécessaires. Sa fonction \texttt{monotone()} fait les vérifications sur plusieurs voisins dans les deux directions, en commençant par l'avant, ce qui évite de refaire des opérations.
 
 L'article caractérise ensuite 15 implémentations selon, entre autres, ces critères (son tableau 2), incluant la mémoire auxiliaire en nombres réels et en entiers que chaque fonction alloue de plus, puis les compare en deux étapes. La première étape sépare les implémentations linéaires des quadratiques à l'aide d'un seul vecteur, croissant puis décroissant, pour quatre tailles allant de 100 à 100 000 : sept implémentations sont quadratiques (dont toutes celles qui font des mises à jour directes) et huit sont linéaires. La deuxième compare les huit linéaires sur cinq types de vecteurs aléatoires, et \texttt{monotone()} arrive au premier rang du classement. Pour que la comparaison ne dépende pas du langage, toutes les implémentations ont été traduites en C et sont distribuées dans la fonction \texttt{legacy()} du paquet monotone.
 
@@ -109,44 +101,16 @@ Cet article est la base de notre méthodologie : nous reprenons son vecteur croi
 \item
   Les fonctions couvertes. Seulement trois des fonctions recensées en 2009 sont reprises (\texttt{stats::isoreg()}, \texttt{fdrtool::monoreg()} et \texttt{Iso::pava()}). Les autres ne sont pas mesurées, \texttt{gpava()} et \texttt{SAGx::pava()} sont explicitement écartées car elles se traduisaient mal en C, et les fonctions disponibles depuis 2022 sont nécessairement absentes.
 \item
-  Le code mesurée. Ce sont les traductions en C qui sont chronométrées, pas les fonctions telles qu'un utilisateur les appelle à partir de leur paquet d'origine.
+  Le code mesuré. Ce sont les traductions en C qui sont chronométrées, pas les fonctions telles qu'un utilisateur les appelle à partir de leur paquet d'origine.
 \item
   La mémoire. Elle est décrite théoriquement dans le tableau 2, mais seul le temps est mesuré.
 \item
-  Le meilleur et le pire cas. Le classement linéaire ou quadratique repose sur un seul vecteur. L'article mentionne que certaines implémentations sont rapides sur des données déjà en ordre et lentes sur des données en désordre, ou l'Inverse, sans le mesurer.
+  Le meilleur et le pire cas. Le classement linéaire ou quadratique repose sur un seul vecteur. L'article mentionne que certaines implémentations sont rapides sur des données déjà en ordre et lentes sur des données en désordre, ou l'inverse, sans le mesurer.
 \end{enumerate}
 
-À notre connaissance, il n'existe pas d'autre comparaison de ces fonctions que celles de ces deux articles. Le seul point de comparaison supplémentaire est la solution que le projet cherche à remplacer : \emph{directlabels} \citep{directlabels} formule le placement d'étiquettes comme un programme quadratique, résolu par la fonction \texttt{solve.QP()} du paquet \emph{quadprog} \citep{quadprog}, qui implémente la méthode duale de Goldfarb et Idnani \citeyearpar{goldfarb1983numerically}. C'est un solveur général, qui n'exploite pas la structure en chaîne des contraintes, d'où son temps et son espace plus élevé que la moyenne. Nous ne l'avons pas retenu comme solution, mais l'avons gardé comme référence : le résultat de chaque fonction évaluée est validé contre le sien.
+À notre connaissance, il n'existe pas d'autre comparaison de ces fonctions que celles de ces deux articles. Le seul point de comparaison supplémentaire est la solution que le projet cherche à remplacer : \emph{directlabels} formule le placement d'étiquettes comme un programme quadratique, résolu par la fonction \texttt{solve.QP()} du paquet \emph{quadprog} \citep{quadprog}, qui implémente la méthode duale de Goldfarb et Idnani \citeyearpar{goldfarb1983numerically}. C'est un solveur général, qui n'exploite pas la structure en chaîne des contraintes, d'où son temps et son espace plus élevé que la moyenne. Nous ne l'avons pas retenu comme solution, mais l'avons gardé comme référence : le résultat de chaque fonction évaluée est validé contre le sien.
 
 \section{Chapitres suivants}
-
-\emph{Les sections suivantes contiennent le corps du projet. Celui-ci est divisé en sections qui elles-mêmes sont divisées en sous-sections.}
-
-\emph{Ces sections présentent :}
-
-\begin{itemize}
-\item
-  \emph{une introduction au sujet traité si cela est nécessaire;}
-\item
-  \emph{les technologies utilisées avec justification;}
-\item
-  \emph{la documentation technique (spécifications, architecture, conception);}
-\item
-  \emph{la documentation pour l'utilisation (compilation, installation, interface, API, utilisation);}
-\item
-  \emph{les tests effectuées et les résultats obtenus;}
-\item
-  \emph{Une analyse des résultats si cela est pertinent.}
-\end{itemize}
-
-Important :
-
-\begin{itemize}
-\item
-  Dire R vs C vs Fortran aura forcément des différences de temps
-\item
-  Dire mémoire en C pas forcément mesurée en dehors des fonctions analysées dans notre extension du tableau 2 de Busing
-\end{itemize}
 
 \subsection{Introduction au sujet}
 
@@ -156,7 +120,7 @@ La régression isotone consiste à trouver la suite non décroissante qui s'ajus
 
 \subsubsection{Technologies utilisées}
 
-Le projet est écrit en R \citep{R}, puisque les fonctions à évaluer sont des fonctions de paquets R et que le résultat doit servir à \emph{directlabels} \citep{directlabels} (TODO JUSTIN : ecq on mentionne quelque part que ça va servir pour directlabels quelque part?). Les graphiques sont faits avec \emph{ggplot2} \citep{ggplot2} et les données manipulées avec \emph{data.table} \citep{data.table}. Pour les mesures, \citet{busing2022monotone} utilise le paquet \emph{microbenchmark} \citep{microbenchmark}, qui chronomètre une expression pour une taille fixée d'avance. Nous avons plutôt utilisé le paquet \emph{atime} \citep{atime}, qui mesure à la fois le temps et la mémoire pour des tailles croissantes jusqu'à une limite de temps, ce qui nous permet de comparer les courbes obtenues à des complexités de référence (dans ce cas ci, $O(N)$, $O(N^2)$ et $O(N^3)$). C'est ce qui rend possible la mesure de l'espace et l'estimation empirique des complexités, deux éléments absents des deux articles. Chaque fonction est mesurée pour des tailles allant de $1$ à $10^7$, par pas de $10^{0,2}$, et n'est plus mesurée aux tailles suivantes lorsqu'elle dépasse 1 seconde.
+Le projet est écrit en R, puisque les fonctions à évaluer sont des fonctions de paquets R et que le résultat doit servir à \emph{directlabels}. Les graphiques sont faits avec \emph{ggplot2} \citep{ggplot2} et les données manipulées avec \emph{data.table} \citep{data.table}. Pour les mesures, \citet{busing2022monotone} utilise le paquet \emph{microbenchmark} \citep{microbenchmark}, qui chronomètre une expression pour une taille fixée d'avance. Nous avons plutôt utilisé le paquet \emph{atime} \citep{atime}, qui mesure à la fois le temps et la mémoire pour des tailles croissantes jusqu'à une limite de temps, ce qui nous permet de comparer les courbes obtenues à des complexités de référence (dans ce cas ci, $O(N)$, $O(N^2)$ et $O(N^3)$, où $N$ est la taille du vecteur donné à la fonction, soit le nombre d'étiquettes). C'est ce qui rend possible la mesure de l'espace et l'estimation empirique des complexités, deux éléments absents des deux articles. Chaque fonction est mesurée pour des tailles allant de $1$ à $10^7$, par pas de $10^{0,2}$, et n'est plus mesurée aux tailles suivantes lorsqu'elle dépasse 1 seconde.
 
 Trois choix techniques sont à noter:
 \begin{itemize}
@@ -189,7 +153,7 @@ Chaque fonction est mesurée sur six jeux de données, choisis pour révéler le
 Chaque fonction évaluée a son dossier \texttt{src/<fonction>/}, qui contient deux scripts: \texttt{data.r} qui fait les mesures et les sauvegarde, et \texttt{plots.r} qui produit les graphiques. Ces scripts ne font que déclarer la fonction: tout le code de mesure et de graphiques est partagé dans \texttt{src/\_common/}. Les dossiers qui commencent par un tiret bas regroupent plusieurs fonctions:
 \begin{itemize}
   \item \texttt{src/\_best} compare entre elles les fonctions linéaires
-  \item \texttt{src/\_report} prduit les figures et les tableaux nécessaires pour l'article
+  \item \texttt{src/\_report} produit les figures et les tableaux nécessaires pour l'article
   \item \texttt{src/\_template/} sert de modèle de départ pour ajouter une fonction
   \item \texttt{src/\_validation/} vérifie que toutes les fonctions donnent le même résultat
 \end{itemize}
@@ -219,12 +183,12 @@ Pour ajouter une fonction, il suffit de copier \texttt{src/\_template/}, d'y dé
 
 \subsubsection{Validation}
 
-Le résultat de chaque fonction est comparé à celui de \texttt{quadprog::solve.QP()} \citep{quadprog} sur le jeu de données de placement d'étiquettes, avec la tolérance par défaut de \texttt{all.equal()} (environ $1,5 \times 10^{-8}$). Comme \texttt{solve.QP()} est cubique, la comparaison s'arrête cependant vers $N=600$. Toutes les fonctions donnent les mêmes résultats, sauf trois, qui ont des erreurs:
+Le résultat de chaque fonction est comparé à celui de \texttt{quadprog::solve.QP()} sur le jeu de données de placement d'étiquettes, avec la tolérance par défaut de \texttt{all.equal()} (environ $1,5 \times 10^{-8}$). Comme \texttt{solve.QP()} est cubique, la comparaison s'arrête cependant vers $N=600$. Toutes les fonctions donnent les mêmes résultats, sauf trois, qui ont des erreurs:
 
 \begin{itemize}
-  \item \texttt{sandwich::pava.blocks()} \citep{sandwich} fait déborder la pile sur le jeu Falaises à partir d'environ $N=2500$. (TODO JUSTIN: définir N?)
-  \item \texttt{UniIsoRegression::reg\_1d()} compte le premier élément deux fois quand un bloc fusionné atteint le début du vecteur: pour (3, 1) elle retourne (2,33, 2,33) au lieu de (2, 2) (TODO JUSTIN: only call citet once when we first mention something, not every time)
-  \item \texttt{monotone::legacy(13)}, la traduction de cette même fonction par Busing, fusionne des valeurs déjà en ordre: pour (1, 3), elle retourne (2, 2) au lieu de (1, 3). (TODO JUSTIN: dire à quoi correspond monotone::legacy(13))
+  \item \texttt{sandwich::pava.blocks()} \citep{sandwich} fait déborder la pile sur le jeu Falaises à partir d'environ $N=2500$.
+  \item \texttt{UniIsoRegression::reg\_1d()} compte le premier élément deux fois quand un bloc fusionné atteint le début du vecteur: pour (3, 1) elle retourne (2,33, 2,33) au lieu de (2, 2).
+  \item \texttt{monotone::legacy(number = 13)}, la traduction en C de cette même fonction par Busing, fusionne des valeurs déjà en ordre: pour (1, 3), elle retourne (2, 2) au lieu de (1, 3).
 \end{itemize}
 
 \subsubsection{Complexités empiriques}
@@ -295,17 +259,18 @@ Troisièmement, \texttt{monotone::monotone()} est loin d'être la seule fonction
   \label{fig:complexity-worst-ref}
 \end{figure}
 
-Pour le placement d'étiquettes, ces différences comptent peu en temps absolu: toutes les fontions linéaires prennent moins de 50 microsecondes pour 101 étiquettes, contre près d'une milliseconde pour \texttt{solve.QP()}.
+Pour le placement d'étiquettes, ces différences comptent peu en temps absolu: toutes les fonctions linéaires prennent moins de 50 microsecondes pour 101 étiquettes, contre près d'une milliseconde pour \texttt{solve.QP()}.
 
 \subsubsection{Mémoire auxiliaire}
 
-Pour les fonctions linéaires, nous avons étendu le tableau 2 de \citet{busing2022monotone}, qui décrit la mémoire auxiliaire et la stratégie de vérification des violations de chaque implémentation, en lisant le code source de \texttt{intcoix:::intcox.pavaC()}, \texttt{sffdr::monoSmooth\_pava()} et \texttt{directlabels::\allowbreak isoreg\_dp()} et en les implémentant dans notre fork du paquet \texttt{monotone}, \texttt{monotone.iterations} pour qu'ils aient tous la même interface et soient comparables.
+Pour les fonctions linéaires, nous avons étendu le tableau 2 de \citet{busing2022monotone}, qui décrit la mémoire auxiliaire et la stratégie de vérification des violations de chaque implémentation, en lisant le code source de \texttt{intcox:::intcox.pavaC()}, \texttt{sffdr::monoSmooth\_pava()} et \texttt{directlabels::\allowbreak isoreg\_dp()} et en les implémentant dans notre fork du paquet \texttt{monotone}, \texttt{monotone.iterations} pour qu'ils aient tous la même interface et soient comparables.
 
-Il en ressort que \texttt{monotone::monotone()}, \texttt{inplace\_pava()} et \texttt{isoreg\_dp()} sont les plus économes en mémoire auxiliaire: elles n'utilisent qu'un vecteur auxiliaire de $n$ entrées, alors que les autres allouent en allouent plus. Le tableau \ref{tab:tab-2-busing} montre effectivement ces informations:
+Il en ressort que \texttt{monotone::monotone()}, \texttt{inplace\_pava()} et \texttt{isoreg\_dp()} sont les plus économes en mémoire auxiliaire: elles n'utilisent qu'un vecteur auxiliaire de $n$ entrées, alors que les autres en allouent plus. Le tableau \ref{tab:tab-2-busing} montre effectivement ces informations:
 
 \begin{table}[H]
   \centering
   \small
+  \setlength{\tabcolsep}{4pt}
   \begin{tabular}{lcccccccc}
     \toprule
     & & & & \multicolumn{2}{c}{Auxiliaire} & Mises à jour & \multicolumn{2}{c}{Vérifications} \\
@@ -336,7 +301,7 @@ Le tableau \ref{tab:meilleur-n} donne la plus grande taille $N$ que chaque fonct
 \begin{table}[h]
   \centering
   \small
-  \setlength{\tabcolsep}{4pt}
+  \setlength{\tabcolsep}{3.5pt}
   \begin{tabular}{lrrrrrrr}
     \toprule
     Fonction & Mont.-desc. & Mont. & Desc. & Falaises & Étiq. & Norm. & Global \\
@@ -394,9 +359,7 @@ Face à toutes ces considérations, nous avons recommandé d'utiliser \texttt{mo
 
 \section{Conclusion}
 
-\emph{La conclusion effectue un retour sur ce travail. Expliquez les problèmes rencontrés lors de la réalisation de votre projet. Il est souhaitable de mentionner les perspectives de développements futurs.}
-
-Ce projet cherchait la fonciton de régression isotone la plus efficace pour le placement d'étiquettes. Nous avons mesuré 31 fonctions en temps et en espace sur six jeux de données, validé leurs résultats contre ceux de la programmation quadratique, puis comparé en détail les fonctions linéaires entre elles. Il en ressort que \texttt{monotone::monotone()} est le meilleur choix: elle est linéaire sur toutes les données, la plus rapide globalement pour les grandes comme petites tailles de vecteurs et parmi les plus économes en mémoire auxiliaire. Le projet a aussi montré qu'elle n'était pas la seule fonction linéaire, et que trois des fonctions évaluées retournent de mauvais résultats sur certaines données.
+Ce projet cherchait la fonction de régression isotone la plus efficace pour le placement d'étiquettes. Nous avons mesuré 31 fonctions en temps et en espace sur six jeux de données, validé leurs résultats contre ceux de la programmation quadratique, puis comparé en détail les fonctions linéaires entre elles. Il en ressort que \texttt{monotone::monotone()} est le meilleur choix: elle est linéaire sur toutes les données, la plus rapide globalement pour les grandes comme petites tailles de vecteurs et parmi les plus économes en mémoire auxiliaire. Le projet a aussi montré qu'elle n'était pas la seule fonction linéaire, et que trois des fonctions évaluées retournent de mauvais résultats sur certaines données.
 
 Quelques problèmes ont été rencontrés en cours de route:
 \begin{itemize}
@@ -407,7 +370,7 @@ Quelques problèmes ont été rencontrés en cours de route:
   \item Quelques fonctions analysées retournent des erreurs sur certains types de données: \texttt{\allowbreak sandwich::pava.blocks()} fait déborder la pile sur le jeu falaises, et \texttt{UniIsoRegression::\allowbreak reg\_1d()} et sa traduction \texttt{monotone::legacy(13)} donnent un mauvais résultat dans certains cas. Il a fallu les repérer, en trouver la cause et les documenter.
 \end{itemize}
 
-Trois limites restant à lever dans de futurs travaux. La linéarité de \texttt{monotone::monotone()} est établie empiriquement, mais une preuve formelle pourrait être intéressante. La mémoire allouée directement en C n'est pas forcément mesurée, donc les complexités en espace gagneraient à être vérifiées par une lecture attentive du code source de toutes les fonctions, comme nous l'avons fait pour celles du tableau \ref{tab:tab-2-busing}. Enfin, les fonctions sont mesurées dans leur langage d'origine: les traduire dans un langage commun, comme nous avons commencé à le faire avec \texttt{monotone.iterations}, permettrait de séparer l'effet de l'algorithme de celui du langage. 
+Trois limites restent à lever dans de futurs travaux. La linéarité de \texttt{monotone::monotone()} est établie empiriquement, mais une preuve formelle pourrait être intéressante. La mémoire allouée directement en C n'est pas forcément mesurée, donc les complexités en espace gagneraient à être vérifiées par une lecture attentive du code source de toutes les fonctions, comme nous l'avons fait pour celles du tableau \ref{tab:tab-2-busing}. Enfin, les fonctions sont mesurées dans leur langage d'origine: les traduire dans un langage commun, comme nous avons commencé à le faire avec \texttt{monotone.iterations}, permettrait de séparer l'effet de l'algorithme de celui du langage. 
 
 Du travail reste aussi à faire dans \texttt{monotone.iterations}: le paquet compte le nombre d'itérations que fait chaque implémentation, et il serait intéressant d'établir formellement le nombre minimal théorique d'itérations sur un jeu de données précis, pour voir à quel point chaque fonction s'en approche. 
 
