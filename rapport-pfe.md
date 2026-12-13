@@ -284,3 +284,5 @@ Figure A.3 : Temps de logcondens::isoMean(), fdrtool::monoreg() et monotone::mon
 [30] Vervier, K. (2026). *orthoMTL: Multi-Task Learning with Orthogonal Constraints* (version 0.1.1) [Paquet R]. https://doi.org/10.32614/CRAN.package.orthoMTL
 
 [31] Bass, A., & Wallace, C. (2026). *sffdr: Surrogate Functional False Discovery Rates for Genome-Wide Association Studies* (version 1.1.2) [Paquet R]. https://doi.org/10.32614/CRAN.package.sffdr
+
+[32] Python Software Foundation (2026). *tracemalloc: Trace memory allocations*. The Python Standard Library, documentation de Python 3. https://docs.python.org/3/library/tracemalloc.html
