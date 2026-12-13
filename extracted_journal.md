@@ -1,8 +1,15 @@
 # Journal entries for the Pool Party project
 
-## Total hours currently worked : 225 h (83.3 %)
+## Total hours currently worked : 234 h (86.7 %)
 
-## Total hours worked this week : 15 h
+## Total hours worked this week : 24 h
+
+## 2026-12-12: 9h
+### Description:
+- Wrap up presentation
+- Wrap up presentation script
+- Practice presentation
+- Split PR monotone.iterations for sffdr
 
 ## 2026-12-11: 2h
 ### Description:
