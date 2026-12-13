@@ -5,7 +5,7 @@
 | R | R | [`cir::oldPAVA()`](https://www.rdocumentation.org/packages/cir/versions/2.5.1/topics/oldPAVA) | [2008–2025](https://cran.r-project.org/web/packages/cir/index.html) | yes | no | no |
 | R | R | `clue:::pava()` | [2004–2026](https://cran.r-project.org/web/packages/clue/index.html) | yes | no | no |
 | R | C++ | [`density_friendly_pava()`](https://github.com/maxdan94/Density-Friendly) | [2017-2020](https://github.com/maxdan94/Density-Friendly/commits/master/exactDF.cpp) | no | no | no |
-| R | C | [`directlabels::isoreg_dp()`](https://github.com/tdhock/directlabels) | [2010-2026](https://cran.r-project.org/web/packages/directlabels/index.html) | no | no | no |
+| R | C++ | [`directlabels::isoreg_dp()`](https://github.com/tdhock/directlabels) | [2010-2026](https://cran.r-project.org/web/packages/directlabels/index.html) | no | no | no |
 | R | C | [`fdrtool::monoreg()`](https://rdrr.io/cran/fdrtool/man/monoreg.html) | [2006–2024](https://cran.r-project.org/web/packages/fdrtool/index.html) | yes | no | no |
 | R | Fortran | [`Iso::pava()`](https://www.rdocumentation.org/packages/Iso/versions/0.0-21/topics/pava) | [2008–2023](https://cran.r-project.org/web/packages/Iso/index.html) | yes | no | no |
 | R | C | `intcox:::intcox.pavaC()` | [2006–2013](https://cran.r-project.org/src/contrib/Archive/intcox/)\*\* | yes | no | no |
@@ -20,8 +20,8 @@
 | R | C | [`monotone::legacy(number = 9)` (`pooled_pava()`)][monotone-doc] | [2021-2022][monotone-date] | yes | no | no |
 | R | C | [`monotone::monotone()`][monotone-doc] | [2021-2022][monotone-date] | yes | no | no |
 | R | R | [`orthoMTL::nnmaxheap_C()`](https://github.com/Novartis/orthoMTL/blob/HEAD/R/nnmaxheap.R) | [2026](https://cran.r-project.org/web/packages/orthoMTL/index.html) | no | no | no |
-| Python | Python | [`sklearn.isotonic.isotonic_regression`](https://scikit-learn.org/stable/modules/generated/sklearn.isotonic.isotonic_regression.html) | [2020-2025](https://github.com/scikit-learn/scikit-learn/commits/afe5bcd80ce17fd8ca88c33beb17534bd36423bc/sklearn/isotonic.py) | yes | yes | no |
-| Python | C | [`scipy.optimize.isotonic_regression`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.isotonic_regression.html) | [2023-2024](https://github.com/scipy/scipy/commits/v1.18.0/scipy/optimize/_isotonic.py) | yes | no | yes |
+| Python | Cython | [`sklearn.isotonic.isotonic_regression`](https://scikit-learn.org/stable/modules/generated/sklearn.isotonic.isotonic_regression.html) | [2020-2025](https://github.com/scikit-learn/scikit-learn/commits/afe5bcd80ce17fd8ca88c33beb17534bd36423bc/sklearn/isotonic.py) | yes | yes | no |
+| Python | C++ | [`scipy.optimize.isotonic_regression`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.isotonic_regression.html) | [2023-2024](https://github.com/scipy/scipy/commits/v1.18.0/scipy/optimize/_isotonic.py) | yes | no | yes |
 | R | R | [`SAGx::pava()`](https://bioconductor.org/about/removed-packages/) | 2005–2006\*\* | yes | no | no |
 | R | Fortran | [`quadprog::solve.QP()`](https://www.rdocumentation.org/packages/quadprog/versions/1.5-8/topics/solve.QP) | [1999–2019](https://cran.r-project.org/web/packages/quadprog/index.html) | yes | yes | no |
 | R | R | [`sandwich::pava.blocks()`](https://zeileis.codeberg.page/sandwich/) | [2004–2026](https://cran.r-project.org/web/packages/sandwich/index.html) | no | no | no |
@@ -32,7 +32,7 @@
 | R | R | [`spsurvey::isotonic()`](https://github.com/USEPA/spsurvey) | [2019-2021](https://github.com/USEPA/spsurvey/commits/main/R/isotonic.R) | no | yes | no |
 | R | R | [`TabICL2:::.pava_single()`](https://github.com/cregouby/TabICL2/blob/HEAD/R/quantile_dist.R) | [2026](https://github.com/cregouby/TabICL2/commits/c1fee55af5362914f89e3b1b020e1f68dea9e90e/R/quantile_dist.R) | yes | no | yes |
 | R | R | [`toxstats:::pava()`](https://github.com/open-AIMS/toxstats/blob/HEAD/R/smooth.R) | [2026](https://github.com/open-AIMS/toxstats/commits/4bc579a139c9de0a6c523907bb9604e6f4a0dd11/R/smooth.R) | yes | no | no |
-| R | C | [`UniIsoRegression::reg_1d()`](https://rdrr.io/cran/UniIsoRegression/man/reg_1d.html) | [2017](https://cran.r-project.org/web/packages/UniIsoRegression/index.html)\*\* | yes | no | no |
+| R | C++ | [`UniIsoRegression::reg_1d()`](https://rdrr.io/cran/UniIsoRegression/man/reg_1d.html) | [2017](https://cran.r-project.org/web/packages/UniIsoRegression/index.html)\*\* | yes | no | no |
 
 Space and time complexities for each function are listed in [FUNCTIONS.md](results/FUNCTIONS.md).
 
