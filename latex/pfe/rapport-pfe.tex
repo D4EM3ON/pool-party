@@ -301,18 +301,96 @@ Pour le placement d'étiquettes, ces différences comptent peu en temps absolu: 
 
 Pour les fonctions linéaires, nous avons étendu le tableau 2 de \citet{busing2022monotone}, qui décrit la mémoire auxiliaire et la stratégie de vérification des violations de chaque implémentation, en lisant le code source de \texttt{intcoix:::intcox.pavaC()}, \texttt{sffdr::monoSmooth\_pava()} et \texttt{directlabels::\allowbreak isoreg\_dp()} et en les implémentant dans notre fork du paquet \texttt{monotone}, \texttt{monotone.iterations} pour qu'ils aient tous la même interface et soient comparables.
 
-Il en ressort que \texttt{monotone::monotone()}, \texttt{inplace\_pava()} et \texttt{isoreg\_dp()} sont les plus économes en mémoire auxiliaire: elles n'utilisent qu'un vecteur auxiliaire de $n$ entrées, alors que les autres allouent en allouent plus. Le tableau 
-%\ref{tab:tab-2-busing} montre effectivement ces informations:
+Il en ressort que \texttt{monotone::monotone()}, \texttt{inplace\_pava()} et \texttt{isoreg\_dp()} sont les plus économes en mémoire auxiliaire: elles n'utilisent qu'un vecteur auxiliaire de $n$ entrées, alors que les autres allouent en allouent plus. Le tableau \ref{tab:tab-2-busing} montre effectivement ces informations:
 
-(TODO JUSTIN: ADD TABLE 2 BUSING HERE)
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lcccccccc}
+    \toprule
+    & & & & \multicolumn{2}{c}{Auxiliaire} & Mises à jour & \multicolumn{2}{c}{Vérifications} \\
+    Fonction & Année & Langage & Poids & Réels & Entiers & directes & Avant & Arrière \\
+    \midrule
+    \texttt{UniIsoRegression::reg\_1d()} & 2017 & C++ & Oui & $3n$ & $2n$ & Non & 0 & $k$ \\
+    \texttt{fdrtool::monoreg()} & 2010 & C & Oui & $2n$ & $n$ & Non & 0 & $k$ \\
+    \texttt{pooled\_pava()} & 2013 & Python & Oui & $2n$ & $n$ & Non & 0 & $k$ \\
+    \texttt{fitm()} & 1964 & Fortran & Oui & $n$ & $n$ & Non & 1 & $k$ \\
+    \texttt{inplace\_pava()} & 2016 & Python & Oui & -- & $n$ & Non & 1 & $k$ \\
+    \texttt{monotone::monotone()} & 2019 & C & Oui & -- & $n$ & Non & $k$ & $k$ \\
+    \midrule
+    \texttt{intcox:::intcox.pavaC()} & 2007 & C & Oui & $2n$ & $n$ & Non & 0 & $k$ \\
+    \texttt{sffdr::monoSmooth\_pava()} & 2026 & C++ & Non & $4n$ & $2n$ & Non & 0 & $k$ \\
+    \texttt{directlabels::isoreg\_dp()} & 2026 & C++ & Oui & -- & $n$ & Non & 0 & $k$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Détails d'implémentation des fonctions linéaires, selon les colonnes du tableau 2 de \citet{busing2022monotone}. Les fonctions au-dessus du trait central viennent de ce tableau, celles en dessous sont nos ajouts. Pour les vérifications, 0 signifie aucune, 1 le voisin seulement et $k$ autant de voisins que nécessaire. La ligne de \texttt{isoreg\_dp()} décrit notre version avec poids dans \texttt{monotone.iterations}.}
+  \label{tab:tab-2-busing}
+\end{table}
+
+Une limite est à noter pour les autres fonctions: la mémoire allouée directement en C n'est pas forcément mesurée par \emph{atime}. En dehors des fonctions du tableau \ref{tab:tab-2-busing}, les complexités en espace que nous rapportons pourraient donc contenir des erreurs.
 
 \subsubsection{Résultats détaillés}
 
-(TODO JUSTIN: ajouter résultats pour n = 2/11/101 + résultats globaux)
+Le tableau \ref{tab:meilleur-n} donne la plus grande taille $N$ que chaque fonction linéaire traite en 0,01 seconde, sur chaque jeu de données. Une valeur plus grande est donc meilleure.
+
+\begin{table}[h]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    Fonction & Mont.-desc. & Mont. & Desc. & Falaises & Étiq. & Norm. & Global \\
+    \midrule
+    \texttt{monotone::monotone()} & 1\,929\,945 & 1\,534\,842 & 1\,952\,577 & 1\,542\,706 & 996\,947 & 1\,024\,057 & 1\,392\,069 \\
+    \texttt{directlabels::isoreg\_dp()} & 1\,686\,815 & 2\,253\,015 & 1\,259\,505 & 2\,193\,766 & 879\,336 & 868\,857 & 1\,307\,752 \\
+    \texttt{inplace\_pava()} & 1\,474\,811 & 1\,410\,348 & 1\,829\,000 & 922\,221 & 862\,008 & 837\,268 & 1\,106\,941 \\
+    \texttt{pooled\_pava()} & 1\,103\,497 & 1\,395\,036 & 1\,002\,321 & 906\,779 & 844\,420 & 742\,022 & 967\,278 \\
+    \texttt{fitm()} & 1\,125\,739 & 1\,044\,331 & 1\,288\,748 & 942\,603 & 636\,529 & 668\,539 & 889\,109 \\
+    \texttt{sffdr::monoSmooth\_pava()} & 980\,471 & 1\,202\,880 & 931\,630 & 804\,683 & 685\,888 & 633\,504 & 836\,717 \\
+    \texttt{UniIsoRegression::reg\_1d()} & 777\,454 & 782\,021 & 752\,684 & 733\,254 & 630\,078 & 632\,224 & 713\,749 \\
+    \texttt{intcox:::intcox.pavaC()} & 732\,237 & 758\,318 & 703\,510 & 647\,388 & 553\,534 & 525\,241 & 647\,289 \\
+    \texttt{fdrtool::monoreg()} & 511\,954 & 546\,349 & 506\,419 & 452\,107 & 421\,946 & 404\,969 & 468\,687 \\
+    \texttt{orthoMTL::nnmaxheap\_C()} & 57\,365 & 60\,022 & 68\,140 & 52\,625 & 50\,808 & 54\,270 & 56\,700 \\
+    \texttt{logcondens::isoMean()} & 21\,674 & 29\,501 & 27\,649 & 20\,109 & 23\,066 & 19\,356 & 23\,014 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Plus grand $N$ traité en 0,01 seconde par chaque fonction linéaire, sur chaque jeu de données. Les fonctions sont triées selon le résultat global, calculé sur la moyenne des six jeux de données à chaque $N$. Les temps sont moyennés sur 10 exécutions.}
+  \label{tab:meilleur-n}
+\end{table}
+
+Le tableau \ref{tab:petits-n} donne le temps de chaque fonction sur le jeu de données des étiquettes pour de petites tailles, plus proches du nombre d'étiquettes d'un vrai graphique.
+
+\begin{table}[h]
+  \centering
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    Fonction & $N = 2$ & $N = 11$ & $N = 101$ \\
+    \midrule
+    \texttt{monotone::monotone()} & 1{,}39 & 1{,}49 & 1{,}91 \\
+    \texttt{UniIsoRegression::reg\_1d()} & 1{,}77 & 1{,}78 & 2{,}33 \\
+    \texttt{pooled\_pava()} & 1{,}88 & 1{,}95 & 2{,}42 \\
+    \texttt{inplace\_pava()} & 1{,}96 & 1{,}96 & 2{,}50 \\
+    \texttt{fitm()} & 1{,}92 & 1{,}86 & 2{,}71 \\
+    \texttt{sffdr::monoSmooth\_pava()} & 1{,}84 & 1{,}92 & 2{,}72 \\
+    \texttt{directlabels::isoreg\_dp()} & 2{,}95 & 3{,}00 & 3{,}65 \\
+    \texttt{intcox:::intcox.pavaC()} & 2{,}36 & 2{,}57 & 3{,}89 \\
+    \texttt{fdrtool::monoreg()} & 17{,}99 & 18{,}27 & 21{,}44 \\
+    \texttt{orthoMTL::nnmaxheap\_C()} & 4{,}54 & 6{,}51 & 23{,}61 \\
+    \texttt{logcondens::isoMean()} & 2{,}56 & 6{,}84 & 46{,}73 \\
+    \midrule
+    \texttt{quadprog::solve.QP()} & 9{,}50 & 11{,}68 & 884{,}25 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Temps médian, en microsecondes, de chaque fonction linéaire et de \texttt{quadprog::solve.QP()} sur le jeu de données des étiquettes, moyenné sur 10 exécutions. Les fonctions sont triées selon le temps à $N = 101$.}
+  \label{tab:petits-n}
+\end{table}
+
+Il faut noter que ces fonctions ne sont pas toutes écrites dans le même langage (R, C, C++ ou Fortran). Comme nous les mesurons telles que publiées, sans les traduire dans un langage commun, une partie des différences de temps entre elles vient forcément du langage et non de l'algorithme.
 
 \subsubsection{Recommandation}
 
-Face à toutes ces considérations, nous recommandons d'utiliser \texttt{monotone::monotone()} pour le placement d'étiquettes: elle est linéaire sur tous les jeux de données, la plus rapide autant pour les grandes que pour les petites tailles de vecteurs, et parmi celles qui utilisent le moins de mémoire auxiliaire.
+Face à toutes ces considérations, nous avons recommandé d'utiliser \texttt{monotone::monotone()} pour le placement d'étiquettes: elle est linéaire sur tous les jeux de données, la plus rapide autant pour les grandes que pour les petites tailles de vecteurs, et parmi celles qui utilisent le moins de mémoire auxiliaire.
 
 \section{Conclusion}
 
