@@ -181,6 +181,56 @@ Pour ajouter une fonction, il suffit de copier \texttt{src/\_template/}, d'y dé
 
 \subsection{Résultats et analyse}
 
+\subsubsection{Caractéristiques des fonctions}
+
+Le tableau \ref{tab:caracteristiques} décrit les 31 fonctions évaluées.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{llcccc}
+    \toprule
+    Fonction & Code & Mises à jour & Poids & Bornes & Documentée \\
+    \midrule
+    \texttt{amalgm()} & C & 2021--2022 & Oui & Non & Non \\
+    \texttt{cir::oldPAVA()} & R & 2008--2025 & Oui & Non & Non \\
+    \texttt{clue:::pava()} & R & 2004--2026 & Oui & Non & Non \\
+    \texttt{density\_friendly\_pava()} & C++ & 2017--2020 & Non & Non & Non \\
+    \texttt{directlabels::isoreg\_dp()} & C & 2010--2026 & Non & Non & Non \\
+    \texttt{fdrtool::monoreg()} & C & 2006--2024 & Oui & Non & Non \\
+    \texttt{fitm()} & C & 2021--2022 & Oui & Non & Non \\
+    \texttt{inplace\_pava()} & C & 2021--2022 & Oui & Non & Non \\
+    \texttt{intcox:::intcox.pavaC()} & C & 2006--2013 & Oui & Non & Non \\
+    \texttt{Iso::pava()} & Fortran & 2008--2023 & Oui & Non & Non \\
+    \texttt{isotone::gpava()} & R & 2009--2025 & Oui & Non & Non \\
+    \texttt{jbkpava()} & C & -- & Oui & Non & Non \\
+    \texttt{linear\_pava()} & C & 2021--2022 & Oui & Non & Non \\
+    \texttt{logcondens::isoMean()} & R & 2006--2026 & Oui & Non & Non \\
+    \texttt{monotone::monotone()} & C & 2021--2022 & Oui & Non & Non \\
+    \texttt{orthoMTL::nnmaxheap\_C()} & R & 2026 & Non & Non & Non \\
+    \texttt{pav()} & C & 2021--2022 & Oui & Non & Non \\
+    \texttt{pooled\_pava()} & C & 2021--2022 & Oui & Non & Non \\
+    \texttt{quadprog::solve.QP()} & Fortran & 1999--2019 & Oui & Oui & Non \\
+    \texttt{SAGx::pava()} & R & 2005--2006 & Oui & Non & Non \\
+    \texttt{sandwich::pava.blocks()} & R & 2004--2026 & Non & Non & Non \\
+    \texttt{scipy.optimize.isotonic\_regression} & C & 2023--2024 & Oui & Non & Oui \\
+    \texttt{sffdr::monoSmooth\_pava()} & C++ & 2024--2026 & Non & Non & Non \\
+    \texttt{sklearn.isotonic.isotonic\_regression} & Python & 2020--2025 & Oui & Oui & Non \\
+    \texttt{smacof:::pavasmacof()} & R & 2008--2024 & Oui & Non & Non \\
+    \texttt{smacof:::wmonreg()} & C & 2008--2024 & Oui & Non & Non \\
+    \texttt{spsurvey::isotonic()} & R & 2019--2021 & Non & Oui & Non \\
+    \texttt{stats::isoreg()} & C & 2003--2024 & Non & Non & Non \\
+    \texttt{TabICL2:::.pava\_single()} & R & 2026 & Oui & Non & Oui \\
+    \texttt{toxstats:::pava()} & R & 2026 & Oui & Non & Non \\
+    \texttt{UniIsoRegression::reg\_1d()} & C & 2017 & Oui & Non & Non \\
+    \bottomrule
+  \end{tabular}
+  \caption{Langage du calcul, années de mise à jour, support des poids et des bornes, et présence de la complexité dans la documentation, pour chaque fonction évaluée. Les fonctions sans paquet sont celles appelées par \texttt{monotone::legacy()} ou dont le code a été copié dans le dépôt.}
+  \label{tab:caracteristiques}
+\end{table}
+
+Les deux fonctions Python, \texttt{scipy.optimize.isotonic\_regression} et \texttt{sklearn.isotonic.\allowbreak isotonic\_regression}, n'ont été mesurées que sur le jeu de données des étiquettes, où elles sont linéaires en temps et en espace. Comme nous nous sommes concentrés sur les fonctions disponibles en R dans CRAN, elles ne sont pas incluses dans les tableaux qui suivent.
+
 \subsubsection{Validation}
 
 Le résultat de chaque fonction est comparé à celui de \texttt{quadprog::solve.QP()} sur le jeu de données de placement d'étiquettes, avec la tolérance par défaut de \texttt{all.equal()} (environ $1,5 \times 10^{-8}$). Comme \texttt{solve.QP()} est cubique, la comparaison s'arrête cependant vers $N=600$. Toutes les fonctions donnent les mêmes résultats, sauf trois, qui ont des erreurs:
@@ -193,7 +243,7 @@ Le résultat de chaque fonction est comparé à celui de \texttt{quadprog::solve
 
 \subsubsection{Complexités empiriques}
 
-Le tableau suivant classe les 29 fonctions appelées à partir de R selon leur pire cas.
+Le tableau \ref{tab:complexity-summary} classe les 29 fonctions appelées à partir de R selon leur pire cas.
 
 \begin{table}[H]
   \centering
@@ -235,6 +285,8 @@ Le tableau suivant classe les 29 fonctions appelées à partir de R selon leur p
     \texttt{UniIsoRegression::reg\_1d()} (\texttt{monotone::legacy(13)}) & $N$ & $N$ \\
     \bottomrule
   \end{tabular}
+  \caption{Complexités empiriques en temps et en espace, dans le pire cas sur les six jeux de données, des 29 fonctions appelées à partir de R. Les fonctions sont regroupées par complexité, de la moins bonne à la meilleure. Un appel à \texttt{monotone::legacy()} entre parenthèses indique que la traduction en C de la fonction a aussi été mesurée.}
+  \label{tab:complexity-summary}
 \end{table}
 
 Trois constats ressortent de notre analyse.
@@ -260,6 +312,40 @@ Troisièmement, \texttt{monotone::monotone()} est loin d'être la seule fonction
 \end{figure}
 
 Pour le placement d'étiquettes, ces différences comptent peu en temps absolu: toutes les fonctions linéaires prennent moins de 50 microsecondes pour 101 étiquettes, contre près d'une milliseconde pour \texttt{solve.QP()}.
+
+\subsubsection{Anciennes versions des paquets}
+
+La comparaison de \citet{busing2022monotone} date de 2022, et plusieurs paquets ont été mis à jour depuis. Au début du projet, avant d'ajouter les fonctions de son article, nous avons donc voulu vérifier si les complexités avaient changé entre-temps. Pour chaque fonction que nous avions alors, nous avons installé la dernière version du paquet publiée avant 2022 et refait les mêmes mesures qu'avec la version courante. Pour \texttt{stats::isoreg()}, qui est livrée avec R, nous avons plutôt repris le fichier source tel qu'il était en mars 2021. À ce moment du projet, les mesures se faisaient seulement sur le jeu de données des étiquettes.
+
+Onze fonctions avaient une version d'avant 2022, listées au tableau \ref{tab:anciennes-versions}. Les autres n'ont pas pu être comparées: \emph{intcox}, \emph{SAGx} et \emph{quadprog} n'ont pas été mis à jour depuis, alors que \texttt{directlabels::isoreg\_dp()} et la fonction de \emph{scipy} n'existaient pas encore.
+
+\begin{table}[H]
+  \centering
+  \small
+  \begin{tabular}{lllc}
+    \toprule
+    Fonction & Ancienne version & Version courante & Mêmes complexités \\
+    \midrule
+    \texttt{cir::oldPAVA()} & 2.2.0 & 2.5.1 & Oui \\
+    \texttt{clue:::pava()} & 0.3-60 & 0.3-68 & Oui \\
+    \texttt{fdrtool::monoreg()} & 1.2.17 & 1.2.18 & Oui \\
+    \texttt{Iso::pava()} & 0.0-18.1 & 0.0-21 & Oui \\
+    \texttt{isotone::gpava()} & 1.1-0 & 1.1-2 & Oui \\
+    \texttt{logcondens::isoMean()} & 2.1.6 & 2.1.9 & Oui \\
+    \texttt{monotone::monotone()} & 0.1.0 & 0.1.2 & Non \\
+    \texttt{sandwich::pava.blocks()} & 3.0-1 & 3.1-3 & Oui \\
+    \texttt{sklearn.isotonic.isotonic\_regression} & 1.0.2 & 1.9.1 & Oui \\
+    \texttt{smacof:::pavasmacof()} & 2.1-3 & 2.1-7 & Oui \\
+    \texttt{stats::isoreg()} & R, mars 2021 & R 4.6.1 & Non \\
+    \bottomrule
+  \end{tabular}
+  \caption{Versions comparées pour les fonctions qui avaient une version publiée avant 2022, et si leurs complexités en temps et en espace étaient les mêmes dans les deux versions sur le jeu de données des étiquettes.}
+  \label{tab:anciennes-versions}
+\end{table}
+
+Neuf des onze fonctions ont les mêmes complexités dans les deux versions. Pour les deux autres, l'ancienne version semblait moins bonne: le temps de \texttt{monotone::monotone()} paraissait en $N \log N$ plutôt qu'en $N$, et \texttt{stats::isoreg()} paraissait cubique en temps et quadratique en espace. Ces deux écarts sont à prendre avec prudence: ils viennent d'un seul jeu de données et d'une lecture des courbes faite avant que nous ajoutions les autres jeux, et nous ne les avons pas revérifiés. Nous avons d'ailleurs constaté plus tard que les fonctions que nous avions classées $N \log N$ étaient en réalité linéaires.
+
+Cette comparaison n'a pas été reprise pour les fonctions ajoutées par la suite, puisque nous nous sommes plutôt concentrés sur le meilleur et le pire cas des versions courantes. Ses scripts et ses résultats sont dans \texttt{src/\_archive/}, et les versions mesurées dans ce rapport sont listées dans \texttt{results/VERSIONS.md}.
 
 \subsubsection{Mémoire auxiliaire}
 
@@ -295,6 +381,8 @@ Il en ressort que \texttt{monotone::monotone()}, \texttt{inplace\_pava()} et \te
 Une limite est à noter pour les autres fonctions: la mémoire allouée directement en C n'est pas forcément mesurée par \emph{atime}. En dehors des fonctions du tableau \ref{tab:tab-2-busing}, les complexités en espace que nous rapportons pourraient donc contenir des erreurs.
 
 \subsubsection{Résultats détaillés}
+
+Des quinze fonctions linéaires apparaissant dans le tableau \ref{tab:complexity-summary}, seules onze sont comparées ici. Notre question porte sur les fonctions disponibles sur CRAN, ce qui écarte les quatre autres: le code de \texttt{density\_friendly\_pava()} et de \texttt{jbkpava()} a été copié dans notre dépôt, faute de paquet, et \texttt{TabICL2:::.pava\_single()} et \texttt{toxstats:::pava()} ne sont publiées que sur GitHub.
 
 Le tableau \ref{tab:meilleur-n} donne la plus grande taille $N$ que chaque fonction linéaire traite en 0,01 seconde, sur chaque jeu de données. Une valeur plus grande est donc meilleure.
 
