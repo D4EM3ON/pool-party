@@ -1,8 +1,8 @@
 ## Introduction
 
-*L'introduction présente d’abord clairement le thème du projet et fait une mise en contexte. En particulier, elle énonce la pertinence du sujet en rapport avec votre formation et situe ce projet par rapport à ce qui existe (si pertinent).
+*L'introduction présente d’abord clairement le thème du projet et fait une mise en contexte. En particulier, elle énonce la pertinence du sujet en rapport avec votre formation et situe ce projet par rapport à ce qui existe (si pertinent).*
 
-Puis, les objectifs généraux et spécifiques du projet fixés au début du projet sont exprimés clairement. Parler de l'atteinte ou non des objectifs. En plus des objectifs, parler des livrables qui avaient été fixés au début du projet. S’il y a des écarts entre vos livrables et ceux attendus, expliquez les écarts.*
+*Puis, les objectifs généraux et spécifiques du projet fixés au début du projet sont exprimés clairement. Parler de l'atteinte ou non des objectifs. En plus des objectifs, parler des livrables qui avaient été fixés au début du projet. S’il y a des écarts entre vos livrables et ceux attendus, expliquez les écarts.*
 
 Dans un graphique statistique où plusieurs courbes sont tracées, la façon la plus lisible d’identifier chacune est d’écrire son nom au bout de la courbe. Sans traitement, ces étiquettes se retrouvent souvent les unes sur les autres. Il faut donc les déplacer pour qu’elles ne se chevauchent plus et restent dans la zone du graphique, tout en les gardant le plus près possible de leur courbe. Les paquets R directlabels [1] et animint2 [2], maintenus par le professeur Toby Dylan Hocking, calculent ces positions par programmation quadratique, cubique en temps et quadratique en espace selon le nombre d’étiquettes. Cependant, ce problème se ramène à une régression isotone : trouver la suite non décroissante qui s’ajuste le mieux à une suite de valeurs. Elle se résout en temps linéaire avec l’algorithme PAVA (Pool Adjacent Violators Algorithm), qui parcourt les données et fusionne à leur moyenne les blocs voisins qui sont dans le mauvais ordre.
 
@@ -32,9 +32,9 @@ Le troisième objectif est atteint. Le rapport des résultats est un article ré
 
 ## Revue de littérature
 
-*Cette section fait une revue des documents que vous avez consulté qui traitent du même sujet ou qui ont servi de base à votre sujet.  Tous ces documents doivent être cités dans le texte et se retrouver dans la bibliographie.
+*Cette section fait une revue des documents que vous avez consulté qui traitent du même sujet ou qui ont servi de base à votre sujet.  Tous ces documents doivent être cités dans le texte et se retrouver dans la bibliographie.*
 
-Si pertinent, elle fait aussi une revue des systèmes existants similaires à celui que vous avez conçu.  Vous devez justifier l'utilisation ou la non-utilisation de ces systèmes pour concevoir le vôtre.*
+*Si pertinent, elle fait aussi une revue des systèmes existants similaires à celui que vous avez conçu.  Vous devez justifier l'utilisation ou la non-utilisation de ces systèmes pour concevoir le vôtre.*
 
 Notre projet s’appuie sur deux articles du Journal of Statistical Software, le premier pour sa liste des implémentations de PAVA en R, le second pour sa comparaison détaillée de plusieurs d’entre elles.
 
@@ -61,6 +61,30 @@ Cet article est la base de notre méthodologie : nous reprenons son vecteur croi
 4.	Le meilleur et le pire cas. Le classement linéaire ou quadratique repose sur un seul vecteur. L’article mentionne que certaines implémentations sont rapides sur des données déjà en ordre et lentes sur des données en désordre, ou l’inverse, sans le mesurer.
 
 À notre connaissance, il n’existe pas d’autre comparaison de ces fonctions que celles de ces deux articles. Le seul point de comparaison supplémentaire est la solution que le projet cherche à remplacer : directlabels [1] formule le placement d’étiquettes comme un programme quadratique, résolu par la fonction solve.QP() du paquet quadprog [8], qui implémente la méthode duale de Goldfarb et Idnani (1983) [9]. C’est un solveur général, qui n’exploite pas la structure en chaîne des contraintes, d’où son temps et son espace plus élevé que la moyenne. Nous ne l’avons pas retenu comme solution, mais l’avons gardé comme référence : le résultat de chaque fonction évaluée est validé contre le sien.
+
+## Chapitres suivants
+*Les sections suivantes contiennent le corps du projet. Celui-ci est divisé en sections qui elles-mêmes sont divisées en sous-sections.*
+
+*Ces sections présentent :*
+- *une introduction au sujet traité si cela est nécessaire;*
+- *les technologies utilisées avec justification;*
+- *la documentation technique (spécifications, architecture, conception);*
+- *la documentation pour l'utilisation (compilation, installation, interface, API, utilisation);*
+- *les tests effectuées et les résultats obtenus;*
+- *Une analyse des résultats si cela est pertinent.*
+
+Important :
+- Dire R vs C vs Fortran aura forcément des différences de temps
+- Dire mémoire en C pas forcément mesurée en dehors des fonctions analysées dans notre extension du tableau 2 de Busing
+
+
+## Conclusion
+*La conclusion effectue un retour sur ce travail. Expliquez les problèmes rencontrés lors de la réalisation de votre projet. Il est souhaitable de mentionner les perspectives de développements futurs.*
+
+
+## Annexes
+*Ces sections sont optionnelles.  On met ici tout ce qui est trop lourd pour être intégré dans le texte.  On peut y mettre par exemple, des bouts de code ou d'algorithme qui sont trop long pour le texte. On peut y mettre le mandat original ainsi que les documents produits en cours de projets.*
+
 
 ## Références
 
