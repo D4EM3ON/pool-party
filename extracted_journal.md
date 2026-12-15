@@ -1,15 +1,20 @@
 # Journal entries for the Pool Party project
 
-## Total hours currently worked : 243 h (90.0 %)
+## Total hours currently worked : 252 h (93.3 %)
 
-## Total hours worked this week : 33 h
+## Total hours worked this week : 9 h
+
+## 2026-12-14: 9h
+### Description:
+- Pratiquer présentation
+- Rencontre Pr Hocking
+- Update présentation avec notes prises
 
 ## 2026-12-13: 9h
 ### Description:
 - Wrap up rapport PFE
 - Pratiquer présentation
-- Continue working on article
-- Start working on video
+- Make video
 
 ## 2026-12-12: 9h
 ### Description:
