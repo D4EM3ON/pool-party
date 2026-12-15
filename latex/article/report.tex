@@ -460,6 +460,12 @@ Considering all these results, we recommend using \texttt{monotone::monotone()} 
 
 This agrees with \citet{busing2022monotone}, who also ranked it first among the linear implementations he compared. The measurements and the source code also agree with each other: the three fastest functions of Table~\ref{tab:best-n} are the three of Table~\ref{tab:busing-extended} that allocate no auxiliary floats. Compared to \texttt{quadprog::solve.QP()}, the previous approach, \texttt{monotone::monotone()} is more than 450 times faster at $N = 101$ labels.
 
+\subsection{Conclusion}
+
+We reframed label position optimization as an isotonic regression and compared the time and space of 25 functions that solve it, on six datasets. Eleven of them are linear in both time and space on every dataset, and \texttt{monotone::monotone()} is the most efficient of these.
+
+Several limits are left for future work. The linearity of \texttt{monotone::monotone()} is established empirically, and a formal proof would be of interest. Memory allocated directly in C is not measured empirically, so the space complexities should be verified by reading the source code of every function, as we did for the functions of Table~\ref{tab:busing-extended}. Our \texttt{monotone.iterations} package counts the iterations of each implementation, which could be compared to a theoretical minimum number of iterations on a given dataset. Finally, the most direct next step is to use \texttt{monotone::monotone()} for label positions in directlabels and animint2.
+
 \appendix
 \subsection{Appendix}
 
