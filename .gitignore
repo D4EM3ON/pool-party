@@ -26,3 +26,6 @@ data/figures/
 *.synctex.gz
 *.bbl
 *.blg
+
+# Video
+video/

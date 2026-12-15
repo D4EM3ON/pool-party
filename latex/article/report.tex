@@ -14,8 +14,8 @@
 \usepackage{caption}
 \usepackage{subcaption}
 \usepackage{float}
-\title{Isotonic Regression for Label Position Optimization}
-\author{Toby Hocking}
+\title{A linear algorithm for aligned label position optimization}
+\author{Justin Quiron and Toby Hocking}
 \date{Nov 2026}
 
 \emergencystretch=1em
@@ -32,7 +32,7 @@ To ensure that the labels are readable, they should not overlap each other, and 
 A previous solution to this label position optimization problem involves quadratic programming, which is cubic time and quadratic space in the number of labels.
 We propose a new solution method, which involves a change of variables, reframing the problem as an isotonic regression, for which numerous efficient solvers exist.
 We provide detailed comparisons of these previous solvers, in term of theoretical and empirical time and space complexity.
-Our new algorithm has improved time and space complexity,  asymptotically linear, $O(n)$ for $n$ labels.
+Our new algorithm has improved time and space complexity, asymptotically linear, $O(n)$ for $n$ labels.
 \end{abstract} 
 
 
@@ -57,7 +57,7 @@ For example, in Figure~\ref{fig:worldbank-labels}, we see that this constraint i
 The subject of this paper is a new algorithm for efficiently computing such label positions.
 This paper begins by describing the previous algorithm based on quadratic programming, which is relatively inefficient.
 For $n$ labels, the previous algorithm is quadratic space, $O(n^2)$, and cubic time, $O(n^3)$.
-This paper proposes a new algorithm that is asymptotically faster: linear time and space, $O(n)$.
+This paper proposes a new algorithm that is asymptotically more efficient: linear time and space, $O(n)$.
 
 \section{Related work}
 R is a state-of-the-art free software system for statistical computing and graphics \citep{R}.
@@ -66,7 +66,7 @@ Previously, \citet{de2009isotone} reviewed free software implementations of PAVA
 \citet{busing2022monotone} proposed a new linear time PAVA algorithm, including detailed comparisons with previous algorithms, in terms of thoretical and empirical time and space complexity.
 Since August 2026, R package directlabels provides a dynamic programming algorithm for isotonic regression \citep{directlabels}.
 
-\section{Problem}
+\section{Data and optimization problem}
 
 \subsection{Data}
 
@@ -78,9 +78,9 @@ Let $x_1,\dots,x_n$ be the label centers (optimization variables).
 For each label $i$, the lower limit of its text is $x_i-h_i$, and the upper limit is $x_i+h_i$.
 We assume the user inputs a global lower bound $\underline B\in\mathbb R$ and upper bound $\overline B\in\mathbb R$ in which text can be drawn.
 
-\subsection{Optimization}
-
-The label positions are determined as the solution of the optimization problem:
+\subsection{Optimization problem}
+Here we describe the previous method for label position optimization, originally presented on a poster at the useR 2011 conference \citep{Hocking2011-poster}.
+Using this method, label positions are determined as the solution of the optimization problem:
 \begin{equation}
     \label{eq:label-pos}
 \begin{aligned}
@@ -90,7 +90,13 @@ The label positions are determined as the solution of the optimization problem:
    & \overline B-x_n\geq h_n .
 \end{aligned}
 \end{equation}
-\section{Solutions}
+The objective is to minimize the squared distance between the target positions $t$ and the label centers $x$.
+There are $n+1$ linear constraints.
+Two constraints ensure that the first/last label positions $x_1,x_n$ do not go outside of the lower/upper bounds $\underline B, \overline B$.
+The other $n-1$ constraints ensure that adjacent labels do not overlap each other.
+
+\section{Algorithms}
+In this section, we describe the previous and proposed methods for solving the label position optimization problem~(\ref{eq:label-pos}).
 
 \subsection{Previous solution using quadratic programming}
 TODO.
@@ -98,29 +104,31 @@ copy math and figure from
 
 \url{https://tdhock.github.io/directlabels/HOCKING-useR-2011-directlabels-poster.pdf}
 
+For $n$ labels, this solution is asymptotically quadratic $O(n^2)$ space and cubic $O(n^3)$ time.
 
-\subsection{Proposed solution using PAVA}
+\subsection{Proposed change of variables to isotonic regression}
 
-The proposed solution involves using a change of variables and PAVA.
+The proposed solution involves using a change of variables, which converts the label position optimization into an isotonic regression problem.
+
 First, let the lower limit vector be
 \begin{equation}
   \label{eq:L}
   L = \texttt{cumsum}(\underline B+h_1, h_1+h_2, \dots, h_{n-1}+h_n).
 \end{equation}
 Each element of the $L$ vector represents the lower feasible limit of the corresponding element of $x$, given the constraints.
-In other words, $L\in\mathbb R^n$ is a vector, with elements defined as
+In other words, for any feasible point $x$, we have $\forall i\in\{1,\dots,n\}$,
 \begin{equation}
   \label{eq:L_i}
-  L_i =
+  x_i \geq L_i =
   \begin{cases}
     \underline B+h_1 & \text{ for } i=1\\
     L_{i-1}+h_{i-1}+h_i & \text{ for }i\in\{2,\dots, n\}.
   \end{cases}
 \end{equation}
-The change of variables is targets $d=t-L$, and solution $v=x-L$.
+The main idea of the change of variables is that we can subtract $L$ from both the targets $d=t-L$, and the solution $v=x-L$.
 In this new space, the feasible set is $v_i\in [0, U]$ for all $i$, where the upper limit is $U=\overline B-h_n-L_n$.
 
-The corresponding optimization problem is isotonic regression with bounds,
+The corresponding optimization problem is an example of isotonic regression with bounds,
 \begin{equation}
     \label{eq:pava-problem}
 \begin{aligned}
@@ -132,6 +140,7 @@ The corresponding optimization problem is isotonic regression with bounds,
 \end{equation}
 By using the definitions of $d,v,L,U$, it can be shown that~(\ref{eq:pava-problem}) is equivalent to~(\ref{eq:label-pos}).
 
+\subsection{Solution using Pool-Adjacent-Violators-Algorithm (PAVA)}
 A simpler version of isotonic regression without bounds is
 \begin{equation}
     \label{eq:no-bounds}
@@ -140,7 +149,8 @@ A simpler version of isotonic regression without bounds is
   \text{subject to }& \forall i\in\{2, \dots, n\},\, w_{i-1} \leq w_{i}.\\
 \end{aligned}
 \end{equation}
-Given a vector of data $d$, PAVA($d$) is an algorithm that computes $w$, the solution to~(\ref{eq:no-bounds}).
+A solution to this problem can be computed by any of the many free/open-source implementations of Pool-Adjacent-Violators-Algorithm (PAVA).
+Given a vector of data $d$, let PAVA($d$) be an algorithm that computes $w$, the solution to~(\ref{eq:no-bounds}).
 Because the isotonic regression objective is the squared difference between optimization variables and targets, the projection onto the feasible set $[0,U]$ can be computed by thresholding.
 Therefore, after computing $w$, we compute $v = [ v_1, \dots, v_n ]$ with
 \begin{equation}
@@ -261,11 +271,12 @@ Functions that have \texttt{monotone::legacy(k)} in parentheses have an implemen
 
 \begin{table}[H]
     \centering
-    \rowcolors{3}{gray!12}{white}
+    \rowcolors{4}{gray!12}{white}
     \begin{tabular}{@{}lcccc@{}}
         \toprule
         & \multicolumn{2}{c}{Mentioned in} & \multicolumn{2}{c}{Worst case} \\
         Function & de Leeuw & Busing & Space & Time \\
+        & (2009) & (2022) & & \\
         \midrule
         \texttt{quadprog::solve.QP()} & & & $N^2$ & $N^3$ \\
         \midrule
@@ -333,8 +344,8 @@ We use the notation of \citet{busing2022monotone} for the Checks columns, which 
         \texttt{inplace\_pava()} & 2016 & Python & Yes & -- & $n$ & No & 1 & $k$ \\
         \texttt{monotone::monotone()} & 2019 & C & Yes & -- & $n$ & No & $k$ & $k$ \\
         \midrule
-        \texttt{intcox:::intcox.pavaC()} & 2007 & C & Yes & $2n$ & $n$ & No & 0 & $k$ \\
         \texttt{sffdr::monoSmooth\_pava()} & 2026 & C++ & No & $4n$ & $2n$ & No & 0 & $k$ \\
+        \texttt{intcox:::intcox.pavaC()} & 2007 & C & Yes & $2n$ & $n$ & No & 0 & $k$ \\
         \texttt{directlabels::isoreg\_dp()} & 2026 & C++ & Yes$^{1}$ & -- & $n$ & No & 0 & $k$ \\
         \bottomrule
     \end{tabular}
@@ -422,10 +433,11 @@ So, all of this is nice and interesting. However, how does this actually hold up
         \texttt{fdrtool::monoreg()} & 17.99 & 18.27 & 21.44 \\
         \texttt{orthoMTL::nnmaxheap\_C()} & 4.54 & 6.51 & 23.61 \\
         \texttt{logcondens::isoMean()} & 2.56 & 6.84 & 46.73 \\
+        \midrule
         \texttt{quadprog::solve.QP()} & 9.50 & 11.68 & 884.25 \\
         \bottomrule
     \end{tabular}
-    \caption{\centering Time, in microseconds, that each function of Table~\ref{tab:busing-extended}, as well as \texttt{quadprog::solve.QP()}, takes on the \textbf{labels} dataset for small $N$. Functions are sorted by the time at $N = 101$, with the best at the top.}
+    \caption{\centering Time, in microseconds, that each function of Table~\ref{tab:busing-extended} (as well as \texttt{quadprog::solve.QP()}) takes on the \textbf{labels} dataset for small $N$. Functions are sorted by the time at $N = 101$, with the best at the top.}
     \label{tab:labels-small-n}
     \captionsetup{font=footnotesize}
     \caption*{Times are the median time, averaged over 10 runs.}
@@ -435,13 +447,13 @@ The time of a function can be seen as a fixed cost per call plus a cost per elem
 
 \texttt{directlabels::isoreg\_dp()}, second overall for large $N$, is only seventh here, taking about twice the time of \texttt{monotone::monotone()}: it has a low cost per element but a higher fixed cost. \texttt{UniIsoRegression::\allowbreak reg\_1d()} is the opposite, going from middle-of-pack to second. \texttt{fdrtool::monoreg()} is the extreme case of a fixed cost: its time barely changes between $N = 2$ and $N = 101$, but is more than ten times that of \texttt{monotone::monotone()}.
 
-\texttt{orthoMTL::nnmaxheap\_C()} and \texttt{logcondens::isoMean()} behave differently: they are not far from the other functions at $N = 2$, but their time is already multiplied by 5 and 18 at $N = 101$, where they are the slowest of the linear functions. They are the two functions of Table~\ref{tab:busing-extended} written in \textsf{R}, and their cost per element is high enough to show even for a hundred elements.
+\texttt{orthoMTL::nnmaxheap\_C()} and \texttt{logcondens::isoMean()} behave differently: they are not far from the other functions at $N = 2$, but they already multiply their time by 5 and 18 at $N = 101$, where they are the slowest of the linear functions. They are the two functions of Table~\ref{tab:busing-extended} written in \textsf{R}, and their cost per element is high enough to show even for a hundred elements.
 
 \texttt{quadprog::solve.QP()}, which is cubic in time, is added to the table for comparison. It is already the second slowest at $N = 2$ and $N = 11$, and at $N = 101$ it takes almost a millisecond, about 19 times the time of the slowest linear function.
 
 In practice, every linear function takes less than 50 microseconds at $N = 101$, so for the number of labels we usually have in a plot, the choice between them makes very little difference in absolute time.
 
-\subsection{Conclusion}
+\subsection{Recommendation}
 Considering all these results, we recommend using \texttt{monotone::monotone()} for all isotonic regression tasks, as it consistently shows the best performance across different datasets and problem sizes. According to Table~\ref{tab:busing-extended}, it is also amongst the functions that takes the least memory. Since it is the best % TODO Justin: continue
 
 \appendix

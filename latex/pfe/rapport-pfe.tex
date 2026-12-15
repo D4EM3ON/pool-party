@@ -45,7 +45,7 @@
 
 \section{Introduction}
 
-Dans un graphique statistique où plusieurs courbes sont tracées, la façon la plus lisible d'identifier chacune est d'écrire son nom au bout de la courbe. Sans traitement, ces étiquettes se retrouvent souvent les unes sur les autres. Il faut donc les déplacer pour qu'elles ne se chevauchent plus et restent dans la zone du graphique, tout en les gardant le plus près possible de leur courbe. Les paquets R \emph{directlabels} \citep{directlabels} et \emph{animint2} \citep{animint2}, maintenus par le professeur Toby Dylan Hocking, calculent ces positions par programmation quadratique, cubique en temps et quadratique en espace selon le nombre d'étiquettes. Cependant, ce problème se ramène à une régression isotone : trouver la suite non décroissante qui s'ajuste le mieux à une suite de valeurs. Elle se résout en temps linéaire avec l'algorithme PAVA (\emph{Pool Adjacent Violators Algorithm}), qui parcourt les données et fusionne à leur moyenne les blocs voisins qui sont dans le mauvais ordre.
+Dans un graphique statistique où plusieurs courbes sont tracées, la façon la plus lisible d'identifier chacune est d'écrire son nom au bout de la courbe. Sans traitement, ces étiquettes se retrouvent souvent les unes sur les autres. Il faut donc les déplacer pour qu'elles ne se chevauchent plus et restent dans la zone du graphique, tout en les gardant le plus près possible de leur courbe. Les paquets R \emph{directlabels} \citep{directlabels} et \emph{animint2} \citep{animint2}, maintenus par le professeur Toby Dylan Hocking, calculent ces positions par programmation quadratique, cubique en temps et quadratique en espace selon le nombre d'étiquettes. Cependant, ce problème se ramène à une régression isotone : trouver la suite non décroissante qui s'ajuste le mieux à une suite de valeurs. Elle se résout en temps linéaire avec l'algorithme PAVA (\emph{Pool Adjacent Violators Algorithm}) \citep{ayer1955empirical}, qui parcourt les données et fusionne à leur moyenne les blocs voisins qui sont dans le mauvais ordre.
 
 Cet algorithme est assez simple pour que des dizaines de paquets en aient leur propre implémentation, et elles ne se valent pas toutes : leur complexité spatiale et temporelle va de linéaire à cubique, et une même fonction peut être linéaire sur des données et quadratique sur d'autres. Deux travaux servent de point de départ. de Leeuw, Hornik et Mair \citeyearpar{de2009isotone} dressent la liste des implémentations de PAVA alors disponibles en R, mais sans les comparer : leur article ne mesure ni leur complexité spatiale ni temporelle. \citet{busing2022monotone} propose une implémentation linéaire et la compare en détail à d'autres, mais sa comparaison laisse de côté plusieurs fonctions de la liste de 2009 et, forcément, celles parues depuis. Notre projet se dédie donc à répondre à la question : quelle fonction en R, publiée sur CRAN \citep{R}, est la plus rapide et prend le moins de mémoire?
 
@@ -78,7 +78,7 @@ Le troisième objectif est atteint. Le rapport des résultats est un article ré
 
 \section{Revue de littérature}
 
-Notre projet s'appuie sur deux articles du Journal of Statistical Software, le premier pour sa liste des implémentations de PAVA en R, le second pour sa comparaison détaillée de plusieurs d'entre elles.
+Notre projet s'appuie sur deux articles du \emph{Journal of Statistical Software}, le premier pour sa liste des implémentations de PAVA en R, le second pour sa comparaison détaillée de plusieurs d'entre elles.
 
 \subsection{de Leeuw, Hornik et Mair (2009)}
 
@@ -465,6 +465,10 @@ Trois limites restent à lever dans de futurs travaux. La linéarité de \texttt
 Du travail reste aussi à faire dans \emph{monotone.iterations}: le paquet compte le nombre d'itérations que fait chaque implémentation, et il serait intéressant d'établir formellement le nombre minimal théorique d'itérations sur un jeu de données précis, pour voir à quel point chaque fonction s'en approche. 
 
 La suite la plus directe du projet est d'utiliser \texttt{monotone::monotone()} pour le placement d'étiquettes dans \emph{directlabels} et \emph{animint2}.
+
+\vspace{2em}
+
+\emph{L'assistant LLM Claude \citep{claude}, développé par Anthropic, a été utilisé comme aide à la réalisation de ce rapport.}
 
 \section{Références}
 
