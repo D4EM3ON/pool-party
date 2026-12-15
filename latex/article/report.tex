@@ -454,7 +454,9 @@ The time of a function can be seen as a fixed cost per call plus a cost per elem
 In practice, every linear function takes less than 50 microseconds at $N = 101$, so for the number of labels we usually have in a plot, the choice between them makes very little difference in absolute time.
 
 \subsection{Recommendation}
-Considering all these results, we recommend using \texttt{monotone::monotone()} for all isotonic regression tasks, as it consistently shows the best performance across different datasets and problem sizes. According to Table~\ref{tab:busing-extended}, it is also amongst the functions that takes the least memory. Since it is the best % TODO Justin: continue
+Considering all these results, we recommend using \texttt{monotone::monotone()} for all isotonic regression tasks, as it consistently shows the best performance across different datasets and problem sizes. According to Table~\ref{tab:busing-extended}, it is also amongst the functions that takes the least memory. It is therefore the function we recommend as the PAVA of Algorithm~\ref{alg:pava-pos}.
+
+This agrees with \citet{busing2022monotone}, who also ranked it first among the linear implementations he compared. The measurements and the source code also agree with each other: the three fastest functions of Table~\ref{tab:best-n} are the three of Table~\ref{tab:busing-extended} that allocate no auxiliary floats. Compared to \texttt{quadprog::solve.QP()}, the previous approach, \texttt{monotone::monotone()} is more than 450 times faster at $N = 101$ labels.
 
 \appendix
 \subsection{Appendix}
