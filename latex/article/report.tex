@@ -99,10 +99,103 @@ The other $n-1$ constraints ensure that adjacent labels do not overlap each othe
 In this section, we describe the previous and proposed methods for solving the label position optimization problem~(\ref{eq:label-pos}).
 
 \subsection{Previous solution using quadratic programming}
-TODO.
-copy math and figure from
+Figure~\ref{fig:label-notation} illustrates the data and optimization variables of problem~(\ref{eq:label-pos}), for $n=3$ labels.
 
-\url{https://tdhock.github.io/directlabels/HOCKING-useR-2011-directlabels-poster.pdf}
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.48\linewidth}
+        \centering
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            % plotting area and bounds
+            \draw (0,0) rectangle (6,4.5);
+            \foreach \b/\name in {0.4/\underline B, 5.6/\overline B} {
+                \draw[dashed,gray] (\b,0) -- (\b,4.5);
+                \draw (\b,0) -- (\b,-0.12) node[below] {$\name$};
+            }
+            % labels: center, half size, target, curve start, controls
+            \foreach \i/\x/\h/\t/\start/\ca/\cb in {
+                1/1.425/0.6/1.75/{(1.2,3.8)}/{(1.2,2.6)}/{(1.75,2.6)},
+                2/2.525/0.5/2.2/{(2.7,4.0)}/{(2.7,2.8)}/{(2.2,2.6)},
+                3/4.3/0.35/4.3/{(3.6,4.1)}/{(3.3,3.0)}/{(4.3,2.8)}} {
+                \draw[fill=gray!15] (\x-\h,0.9) rectangle (\x+\h,1.5);
+                \node[green!50!black] at (\x,1.2) {$x_\i$};
+                \draw[<->] (\x,0.7) -- node[below] {$h_\i$} (\x+\h,0.7);
+                \draw[thick] \start .. controls \ca and \cb .. (\t,1.5);
+                \fill[green!50!black] (\x,1.5) circle (2.5pt);
+                \fill (\t,1.5) circle (1.5pt);
+            }
+            \node[above left] at (1.75,1.5) {$t_1$};
+            \node[above right] at (2.2,1.5) {$t_2$};
+            \node[above right] at (4.3,1.5) {$t_3$};
+        \end{tikzpicture}
+        \caption{Horizontal}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\linewidth}
+        \centering
+        \begin{tikzpicture}[x=1cm,y=1cm]
+            % plotting area and bounds
+            \draw (0,0) rectangle (6,4.5);
+            \foreach \b/\name in {0.4/\underline B, 4.1/\overline B} {
+                \draw[dashed,gray] (0,\b) -- (6,\b);
+                \draw (0,\b) -- (-0.12,\b) node[left] {$\name$};
+            }
+            % labels: center, half size, target, curve end, controls
+            \foreach \i/\x/\h/\t/\stop/\ca/\cb in {
+                1/1.0/0.3/1.0/{(5.5,1.5)}/{(3.3,1.0)}/{(4.0,1.6)},
+                2/2.55/0.3/2.75/{(5.5,2.2)}/{(3.3,2.75)}/{(4.2,2.0)},
+                3/3.15/0.3/2.95/{(5.5,3.9)}/{(3.5,2.95)}/{(4.0,3.9)}} {
+                \draw[fill=gray!15] (0.9,\x-\h) rectangle (2.3,\x+\h);
+                \node[green!50!black,left] at (2.2,\x) {$x_\i$};
+                \draw[<->] (0.7,\x) -- node[left] {$h_\i$} (0.7,\x+\h);
+                \draw[thick] (2.3,\t) .. controls \ca and \cb .. \stop;
+                \fill[green!50!black] (2.3,\x) circle (2.5pt);
+                \fill (2.3,\t) circle (1.5pt);
+            }
+            \node[below right] at (2.3,1.0) {$t_1$};
+            \node[below right] at (2.3,2.75) {$t_2$};
+            \node[above right] at (2.3,2.95) {$t_3$};
+        \end{tikzpicture}
+        \caption{Vertical}
+    \end{subfigure}
+    \caption{\centering Label position optimization for $n=3$ labels aligned horizontally (a) or vertically (b). Each label $i$ is a box of half-size $h_i$ centered at $x_i$ (green dot), which should be as close as possible to the target $t_i$ (black dot at the end of the curve), without overlapping the other labels nor going outside of the bounds $\underline B,\overline B$ (dashed lines).}
+    \label{fig:label-notation}
+\end{figure}
+
+The previous method \citep{Hocking2011-poster} solves this problem using the \texttt{quadprog::solve.QP()} function \citep{quadprog}, which is a general quadratic programming solver. To use the solver, the problem must be written in its standard form. Since $||x-t||^2 = x^\top x - 2 t^\top x + t^\top t$, and the last term does not depend on $x$, problem~(\ref{eq:label-pos}) is equivalent to
+
+\begin{equation}
+    \label{eq:qp-standard}
+    \begin{aligned}
+        \min_{x\in\mathbb R^n} &\ \frac 1 2 x^\top x - t^\top x \\
+        \text{subject to }&\ A^\top x \geq c,
+    \end{aligned}
+\end{equation}
+
+where $A\in\mathbb R^{n\times (n+1)}$ is the constraint coefficient matrix, and $c\in\mathbb R^{n+1}$ is the vector of constraint constants,
+
+\begin{equation}
+    \label{eq:qp-constraints}
+    A^\top =
+    \begin{bmatrix}
+        1 & & & \\
+        -1 & 1 & & \\
+        & \ddots & \ddots & \\
+        & & -1 & 1 \\
+        & & & -1
+    \end{bmatrix},
+    \qquad
+    c =
+    \begin{bmatrix}
+        \underline B + h_1 \\
+        h_1 + h_2 \\
+        \vdots \\
+        h_{n-1} + h_n \\
+        h_n - \overline B
+    \end{bmatrix}.
+\end{equation}
+
+The first and last rows are the lower and upper bound constraints, and the $n-1$ rows in between are the constraints which ensure that adjacent labels do not overlap. The original formulation \citep{Hocking2011-poster} did not include the bounds, so it only had these $n-1$ rows. The solution is then computed via \texttt{solve.QP(Dmat, dvec, Amat, bvec)}, with \texttt{Dmat} the $n\times n$ identity matrix, $\texttt{dvec}=t$, $\texttt{Amat}=A$, and $\texttt{bvec}=c$.
 
 For $n$ labels, this solution is asymptotically quadratic $O(n^2)$ space and cubic $O(n^3)$ time.
 
@@ -259,7 +352,7 @@ A function that is fast on one kind of data can therefore be slow on another, an
 
 Validation here was done against \texttt{quadprog::solve.QP()}. We assume it to be the source of truth, and most results (all except the errors noted in the previous section) match this function's results. As \texttt{quadprog::\allowbreak solve.QP()} is quite slow, it only reaches sizes up to $N \approx 600$ within the time limit, so the functions are not compared on larger sizes, but we assume that if the results are equal up to that size, the next ones will be as well. These results are equal up to a tolerance of approximately $1.5\times10^{-8}$ (as we use \href{https://www.rdocumentation.org/packages/base/versions/3.6.2/topics/all.equal}{all.equal} to compare).
 
-% TOOD JUSTIN: Mention that scipy and scikit learn use the same C code (see if corresponds to R)
+% TODO JUSTIN: Mention that scipy and scikit learn use the same C code (see if corresponds to R)
 
 Table~\ref{tab:complexity} shows the empirical worst-case space and time complexity of every function. The best cases are not shown, as they were all $O(N)$ in both space and time, with the exception of \texttt{quadprog::solve.QP()}, whose best case is the same as its worst case: $O(N^2)$ space and $O(N^3)$ time. The functions are separated into four categories, by worst case: cubic time and quadratic space (\texttt{quadprog::solve.QP()}), quadratic time and space, quadratic time and linear space, and linear time and space. These results are consistent with \citet{busing2022monotone}: every function reported there as $O(N^2)$ is quadratic in time in our results, and every function reported as $O(N)$ is linear.
 
