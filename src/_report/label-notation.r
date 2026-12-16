@@ -24,8 +24,13 @@ label_plot <- function(target, half_size, bounds, box, curve_x, vertical) {
       ymin = box[1], ymax = box[2], fill = "grey90", color = "black"
     ) +
     # curve which ends at the target t_i
-    geom_curve(
-      aes(curve_x, 4.3, xend = target, yend = box[2]), curvature = 0.2
+    geom_path(
+      aes(
+        target + (curve_x - target) * (1 - cos(pi * s)) / 2,
+        box[2] + (4.3 - box[2]) * s,
+        group = i
+      ),
+      data = merge(d, data.frame(s = seq(0, 1, length.out = 50)))
     ) +
     # arrow of the half size h_i, from the center to the edge of the box
     geom_segment(
