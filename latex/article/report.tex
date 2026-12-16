@@ -103,62 +103,21 @@ In this section, we describe the previous and proposed methods for solving the l
 
 Figure~\ref{fig:label-notation} illustrates the data and optimization variables of problem~(\ref{eq:label-pos}), for $n=3$ labels.
 
+% Code: https://github.com/D4EM3ON/pool-party/blob/main/src/_report/label-notation.r
 \begin{figure}[H]
     \centering
     \begin{subfigure}{0.48\linewidth}
         \centering
-        \begin{tikzpicture}[x=1cm,y=1cm]
-            % plotting area and bounds
-            \draw (0,0) rectangle (6,4.5);
-            \foreach \b/\name in {0/\underline B, 6/\overline B} {
-                \draw (\b,0) -- (\b,-0.12) node[below] {$\name$};
-            }
-            % labels: center, half size, target, curve start, controls
-            \foreach \i/\x/\h/\t/\start/\ca/\cb in {
-                1/1.425/0.6/1.75/{(1.2,3.8)}/{(1.2,2.6)}/{(1.75,2.6)},
-                2/2.525/0.5/2.2/{(2.7,4.0)}/{(2.7,2.8)}/{(2.2,2.6)},
-                3/4.3/0.35/4.3/{(3.6,4.1)}/{(3.3,3.0)}/{(4.3,2.8)}} {
-                \draw[fill=gray!15] (\x-\h,0.9) rectangle (\x+\h,1.5);
-                \node[green!50!black] at (\x,1.2) {$x_\i$};
-                \draw[<->] (\x,0.7) -- node[below] {$h_\i$} (\x+\h,0.7);
-                \draw[thick] \start .. controls \ca and \cb .. (\t,1.5);
-                \fill[green!50!black] (\x,1.5) circle (2.5pt);
-                \fill (\t,1.5) circle (1.5pt);
-            }
-            \node[above left] at (1.75,1.5) {$t_1$};
-            \node[above right] at (2.2,1.5) {$t_2$};
-            \node[above right] at (4.3,1.5) {$t_3$};
-        \end{tikzpicture}
+        \input{figure-label-notation-horizontal}
         \caption{Horizontal}
     \end{subfigure}
     \hfill
     \begin{subfigure}{0.48\linewidth}
         \centering
-        \begin{tikzpicture}[x=1cm,y=1cm]
-            % plotting area and bounds
-            \draw (0,0) rectangle (6,4.5);
-            \foreach \b/\name in {0/\underline B, 4.5/\overline B} {
-                \draw (0,\b) -- (-0.12,\b) node[left] {$\name$};
-            }
-            % labels: center, half size, target, curve end, controls
-            \foreach \i/\x/\h/\t/\stop/\ca/\cb in {
-                1/1.0/0.3/1.0/{(5.5,1.5)}/{(3.3,1.0)}/{(4.0,1.6)},
-                2/2.55/0.3/2.75/{(5.5,2.2)}/{(3.3,2.75)}/{(4.2,2.0)},
-                3/3.15/0.3/2.95/{(5.5,3.9)}/{(3.5,2.95)}/{(4.0,3.9)}} {
-                \draw[fill=gray!15] (0.9,\x-\h) rectangle (2.3,\x+\h);
-                \node[green!50!black,left] at (2.2,\x) {$x_\i$};
-                \draw[<->] (0.7,\x) -- node[left] {$h_\i$} (0.7,\x+\h);
-                \draw[thick] (2.3,\t) .. controls \ca and \cb .. \stop;
-                \fill[green!50!black] (2.3,\x) circle (2.5pt);
-                \fill (2.3,\t) circle (1.5pt);
-            }
-            \node[below right] at (2.3,1.0) {$t_1$};
-            \node[below right] at (2.3,2.75) {$t_2$};
-            \node[above right] at (2.3,2.95) {$t_3$};
-        \end{tikzpicture}
+        \input{figure-label-notation-vertical}
         \caption{Vertical}
     \end{subfigure}
-    \caption{\centering Label position optimization for $n=3$ labels aligned horizontally (a) or vertically (b). Each label $i$ is a box of half-size $h_i$ centered at $x_i$ (green dot), which should be as close as possible to the target $t_i$ (black dot at the end of the curve), without overlapping the other labels nor going outside of the bounds $\underline B,\overline B$ (the limits of the plotting area).}
+    \caption{\centering Label position optimization for $n=3$ labels aligned horizontally (a) or vertically (b). Each label $i$ is a box of half-size $h_i$ centered at $x_i$ (red dot), which should be as close as possible to the target $t_i$ (black dot at the end of the curve), without overlapping the other labels nor going outside of the bounds $\underline B,\overline B$ (the limits of the plotting area).}
     \label{fig:label-notation}
 \end{figure}
 
