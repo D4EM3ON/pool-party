@@ -1,8 +1,13 @@
 # Journal entries for the Pool Party project
 
-## Total hours currently worked : 261 h (96.7 %)
+## Total hours currently worked : 270 h (100.0 %)
 
-## Total hours worked this week : 18 h
+## Total hours worked this week : 27 h
+
+## 2026-12-16: 9h
+### Description:
+- Work on article
+- Work on PR on annotations
 
 ## 2026-12-15: 9h
 ### Description:
