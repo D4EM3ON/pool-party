@@ -36,17 +36,19 @@ read_refs <- function(packages, data_names, dirs = packages) {
 # Plot the measurements, one color per function, with the reference lines of
 # `refs` and a grey line at the time limit of `seconds`. The functions are named
 # in the legend, or on the plot, to the right of the end of their line, if
-# `legend = FALSE`
+# `legend = FALSE`.
+article_dir <- "latex/article/figures"
 save_plot <- function(
   name, meas, refs, facet = NULL, legend = TRUE, seconds = 1, ylab = "",
-  xlab = "N", width = 8, height = 4
+  xlab = "Number of labels (n)", width = 8, height = 4,
+  dir = "src/_report/figures"
 ) {
-  # exponents as superscripts (N², N³)
+  # lowercase n, exponents as superscripts (n², n³)
   refs <- copy(refs)[
-    , label := chartr("23", "²³", gsub("^", "", fun.name, fixed = TRUE))
+    , label := chartr("23N", "²³n", gsub("^", "", fun.name, fixed = TRUE))
   ]
   png(
-    glue("src/_report/figures/{name}.png"),
+    glue("{dir}/{name}.png"),
     width = width, height = height, units = "in", res = 200
   )
   print(
@@ -111,7 +113,8 @@ save_plot(
   d$refs[shown_refs, on = .(DATA, PKG, fun.name)],
   facet = facet_grid(. ~ DATA, labeller = label_both),
   legend = FALSE,
-  ylab = "seconds"
+  ylab = "seconds",
+  dir = article_dir
 )
 
 # Same figure, with the datasets named in French
@@ -126,7 +129,8 @@ save_plot(
   d_fr$refs,
   facet = facet_grid(. ~ Données, labeller = label_both),
   legend = FALSE,
-  ylab = "seconds"
+  ylab = "seconds",
+  xlab = "Nombre d'étiquettes"
 )
 
 # Space and time on up of a linear, a quadratic and a cubic function
@@ -141,7 +145,8 @@ save_plot(
   d$meas,
   d$refs[shown_refs, on = .(PKG, unit, fun.name)],
   facet = facet_wrap(~unit, scales = "free"),
-  legend = FALSE
+  legend = FALSE,
+  dir = article_dir
 )
 
 # Same figure, with the x axis named in French
@@ -164,7 +169,8 @@ save_plot(
   "figure-linear-ref",
   d$meas,
   d$refs[PKG == "monotone" & fun.name == "N"],
-  seconds = 0.01, ylab = "seconds", width = 7, height = 4.5
+  seconds = 0.01, ylab = "seconds", width = 7, height = 4.5,
+  dir = article_dir
 )
 
 # Time on labels of a cubic and a linear function

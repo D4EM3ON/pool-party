@@ -27,21 +27,24 @@
 \maketitle
 
 \begin{abstract}
-In a statistical graphic with several curves drawn in different colors, it is desirable to draw text labels at the end of the curves.
+In a statistical graphic with several curves, it is often desirable to draw text labels at the end of the curves.
 To ensure that the labels are readable, they should not overlap each other, and they should remain in the plotting region.
 A previous solution to this label position optimization problem involves quadratic programming, which is cubic time and quadratic space in the number of labels.
 We propose a new solution method, which involves a change of variables, reframing the problem as an isotonic regression, for which numerous efficient solvers exist.
-We provide detailed comparisons of these previous solvers, in term of theoretical and empirical time and space complexity.
+We provide detailed comparisons of these previous solvers, in terms of theoretical and empirical time and space complexity.
 Among the 25 functions that we compare on six simulated datasets, eleven are linear in time and space, and we recommend \texttt{monotone::monotone()}, which is the most efficient overall.
-Our new algorithm has improved time and space complexity, asymptotically linear, $O(n)$ for $n$ labels.
+Our proposed label position optimization algorithm has improved time and space complexity: asymptotically linear, $O(n)$ for $n$ labels.
 \end{abstract} 
 
 
 \section{Introduction}
 \begin{figure}
     \centering
-    \includegraphics[width=\linewidth]{worldbank-labels.png}
-    \caption{Caption}
+    \includegraphics[width=\linewidth]{figures/worldbank-labels.png}
+    % https://tdhock.github.io/2025-01-WorldBank-facets-map/
+    \caption{Visualization of World Bank data, with non-ovelapping labels emphasizing selected countries.
+    \textbf{Upper left panel:} time series of fertility rate, with horizontally aligned labels at the bottom of the panel (lower bound constraint active, meaning Sweden label drawn at far left).
+    \textbf{Bottom right panel:} time series of life expectancy, with vertically aligned labels at the left of the panel.}
     \label{fig:worldbank-labels}
 \end{figure}
 
@@ -96,30 +99,50 @@ There are $n+1$ linear constraints.
 Two constraints ensure that the first/last label positions $x_1,x_n$ do not go outside of the lower/upper bounds $\underline B, \overline B$.
 The other $n-1$ constraints ensure that adjacent labels do not overlap each other.
 
-\section{Algorithms}
-In this section, we describe the previous and proposed methods for solving the label position optimization problem~(\ref{eq:label-pos}).
-
-\subsection{Previous solution using quadratic programming}
+\subsection{Geometric interpretation of the label position optimization problem}
 
 Figure~\ref{fig:label-notation} illustrates the data and optimization variables of problem~(\ref{eq:label-pos}), for $n=3$ labels.
 
-% Code: https://github.com/D4EM3ON/pool-party/blob/9d9be20ce062982759cb8d3b34597a82d15095a3/src/_report/label-notation.r
+
+% Code: https://github.com/D4EM3ON/pool-party/blob/ee13c3d1cfd445bb62791d59e90eccb29c232e9b/src/_report/label-notation.r
 \begin{figure}[H]
     \centering
     \begin{subfigure}{0.48\linewidth}
         \centering
-        \input{figure-label-notation-horizontal}
+        \input{figures/figure-label-notation-horizontal}
         \caption{Horizontal}
     \end{subfigure}
     \hfill
     \begin{subfigure}{0.48\linewidth}
         \centering
-        \input{figure-label-notation-vertical}
+        \input{figures/figure-label-notation-vertical}
         \caption{Vertical}
     \end{subfigure}
-    \caption{\centering Label position optimization for $n=3$ labels aligned horizontally (a) or vertically (b). Each label $i$ is a box of half-size $h_i$ centered at $x_i$ (red dot), which should be as close as possible to the target $t_i$ (black dot at the end of the curve), without overlapping the other labels nor going outside of the bounds $\underline B,\overline B$ (the limits of the plotting area).}
+    \caption{
+    Label position optimization for $n=3$ labels aligned horizontally (a) or vertically (b).
+    Each label~$i$ is modeled using a grey box of half-size $h_i$ centered at $x_i$ (red dot), which should be as close as possible to the target $t_i$ (black dot at the end of the curve), without overlapping the other labels, nor going outside of the bounds $\underline B,\overline B$ (the limits of the plotting area).}
     \label{fig:label-notation}
 \end{figure}
+
+\subsection{Feasibility}
+
+For some values of $t,h,B$, there are no feasible points $x$.
+The condition for feasibility is
+\begin{equation}
+    \label{eq:feasible}
+    \sum_{i=1}^n 2h_i \leq \overline B-\underline B.
+\end{equation}
+Before attempting to solve the label position optimization, we check for feasibility.
+If the problem is not feasible, that means the label half-sizes $h_i$ are too large for the available space, $\overline B-\underline B$.
+In that case, we suggest decreasing the text size, until the labels fit in the available space.
+The risk with this approach is that the text size could be very small, but we have observed that this method works well in practice.
+This is the method that is implemented in R packages directlabels and animint2.
+
+\section{Algorithms}
+In this section, we describe the previous and proposed methods for solving the label position optimization problem~(\ref{eq:label-pos}).
+
+\subsection{Previous solution using quadratic programming}
+
 
 The previous method \citep{Hocking2011-poster} solves this problem using the \texttt{quadprog::solve.QP()} function \citep{quadprog}, which is a general quadratic programming solver. To use the solver, the problem must be written in its standard form. Since $||x-t||^2 = x^\top x - 2 t^\top x + t^\top t$, and the last term does not depend on $x$, problem~(\ref{eq:label-pos}) is equivalent to
 
@@ -127,24 +150,24 @@ The previous method \citep{Hocking2011-poster} solves this problem using the \te
     \label{eq:qp-standard}
     \begin{aligned}
         \min_{x\in\mathbb R^n} &\ \frac 1 2 x^\top x - t^\top x \\
-        \text{subject to }&\ A^\top x \geq c,
+        \text{subject to }&\ A^\top x \geq b,
     \end{aligned}
 \end{equation}
 
-where $A\in\mathbb R^{n\times (n+1)}$ is the constraint coefficient matrix, and $c\in\mathbb R^{n+1}$ is the vector of constraint constants,
+where $A\in\mathbb R^{n\times (n+1)}$ is the constraint coefficient matrix, and $b\in\mathbb R^{n+1}$ is the vector of constraint constants,
 
 \begin{equation}
     \label{eq:qp-constraints}
     A^\top =
     \begin{bmatrix}
-        1 & & & \\
-        -1 & 1 & & \\
+        1 & 0 &0 & 0\\
+        -1 & 1 & 0& 0\\
         & \ddots & \ddots & \\
-        & & -1 & 1 \\
-        & & & -1
+       0 &0 & -1 & 1 \\
+       0 &0 &0 & -1
     \end{bmatrix},
     \qquad
-    c =
+    b =
     \begin{bmatrix}
         \underline B + h_1 \\
         h_1 + h_2 \\
@@ -154,7 +177,7 @@ where $A\in\mathbb R^{n\times (n+1)}$ is the constraint coefficient matrix, and 
     \end{bmatrix}.
 \end{equation}
 
-The first and last rows are the lower and upper bound constraints, and the $n-1$ rows in between are the constraints which ensure that adjacent labels do not overlap. The original formulation \citep{Hocking2011-poster} did not include the bounds, so it only had these $n-1$ rows. The solution is then computed via \texttt{solve.QP(Dmat, dvec, Amat, bvec)}, with \texttt{Dmat} the $n\times n$ identity matrix, $\texttt{dvec}=t$, $\texttt{Amat}=A$, and $\texttt{bvec}=c$.
+The first and last rows are the lower and upper bound constraints, and the $n-1$ rows in between are the constraints which ensure that adjacent labels do not overlap. The original formulation \citep{Hocking2011-poster} did not include the bounds, so it only had these $n-1$ rows. The solution is then computed via \texttt{solve.QP(Dmat, dvec, Amat, bvec)}, with \texttt{Dmat} the $n\times n$ identity matrix, $\texttt{dvec}=t$, $\texttt{Amat}=A$, and $\texttt{bvec}=b$.
 
 For $n$ labels, this solution is asymptotically quadratic $O(n^2)$ space and cubic $O(n^3)$ time.
 
@@ -211,11 +234,12 @@ Therefore, after computing $w$, we compute $v = [ v_1, \dots, v_n ]$ with
         U & \text{ if } w_i > U \\
         w_i & \text{ otherwise.}
     \end{cases}
+    \label{eq:vi}
 \end{equation}
 
-After computing the bounded isotonic regression solution $v$, the solution to~(\ref{eq:label-pos}) is computed via $x=v+L$.
+After computing the bounded isotonic regression solution $v$, the solution to the original label position problem~(\ref{eq:label-pos}) is computed via $x=v+L$.
 Algorithm~\ref{alg:pava-pos} summarizes the solution method.
-Its \texttt{BoundedPAVA} step can use any implementation of PAVA, followed by the thresholding above.
+Its \texttt{BoundedIsotonicRegression()} sub-routine can use any implementation of PAVA to solve~(\ref{eq:no-bounds}), followed by the thresholding above~(\ref{eq:vi}).
 Section~\ref{sec:solver} compares the existing implementations, in order to choose one.
 
 \begin{algorithm}
@@ -223,10 +247,10 @@ Section~\ref{sec:solver} compares the existing implementations, in order to choo
   \Require half sizes $h_1,\dots,h_n\in\mathbb R$, target positions $t_1\leq\cdots\leq t_n\in\mathbb R$, bounds $\underline B<\overline B\in \mathbb R$.
   \State $L \gets \texttt{cumsum}(\underline B+h_1, h_1+h_2, \dots, h_{n-1}+h_n)$
   \State $U \gets \overline B-h_n-L_n$
-  \State $v \gets \texttt{BoundedPAVA}(t-L, 0, U)$
+  \State $v \gets \texttt{BoundedIsotonicRegression}(t-L, 0, U)$
   \State \Return $v+L$
 \end{algorithmic}
-  \caption{\label{alg:pava-pos}PAVA for label position optimization}
+  \caption{\label{alg:pava-pos}Label position optimization using isotonic regression}
 \end{algorithm}
 
 
@@ -239,17 +263,21 @@ Algorithm~\ref{alg:pava-pos} requires a function that computes an isotonic regre
 
 The choice matters, as these implementations do not all perform the same. Some are faster than others on every kind of data, while others are fast on some datasets and slow on others, depending on the structure of the input. Figure~\ref{fig:complexity-worst} illustrates this with three functions on the same dataset: \texttt{monotone::monotone()}, which is always linear in time, \texttt{stats::isoreg()}, which is quadratic in time in its worst case, and \texttt{quadprog::solve.QP()}, which is cubic in time. 
 
-% Code: https://github.com/D4EM3ON/pool-party/blob/a783e61b568241412053ca6e711e0adc97f68c25/src/_report/plots.r#L132-L145
 
+% Code: https://github.com/D4EM3ON/pool-party/blob/a783e61b568241412053ca6e711e0adc97f68c25/src/_report/plots.r#L132-L145
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\linewidth]{figure-complexity-worst-ref.png}
-    \caption{\centering Space (left) and time (right) of \texttt{monotone::monotone()}, \texttt{stats::isoreg()} and \texttt{quadprog::solve.QP()} on the \textbf{up} dataset, with linear ($n$), quadratic ($n^2$) and cubic ($n^3$) reference complexities.}
+    \includegraphics[width=0.8\linewidth]{figures/figure-complexity-worst-ref.png}
+    \caption{\centering Space (left) and time (right) of \texttt{monotone::monotone()}, \texttt{stats::isoreg()} and \texttt{quadprog::solve.QP()} on the \textbf{up} dataset, with linear ($n$), quadratic ($n^2$) and cubic ($n^3$) reference complexities.
+    TODO move kilobytes and seconds to Y axis.
+    TODO X axis: n = number of labels
+    }
     \label{fig:complexity-worst}
 \end{figure}
 
 
 \subsection{Simulated data}
+
 In Algorithm~\ref{alg:pava-pos}, the data given to PAVA are $d = t - L$, a vector of size $n$, the number of labels. The algorithm comparisons that are shown in the next few graphs use data $d$ that are generated using 6 different methods. They are as follows:
 
 % Code: https://github.com/D4EM3ON/pool-party/blob/a783e61b568241412053ca6e711e0adc97f68c25/src/_common/data.r#L5-L27
@@ -262,7 +290,7 @@ In Algorithm~\ref{alg:pava-pos}, the data given to PAVA are $d = t - L$, a vecto
         Up-down & $d_i = \min(i,\, n - i + 1)$                 & \verb|d <- c(1:(n / 2), (n / 2):1)| \\
         Up      & $d_i = i$                                    & \verb|d <- 1:n| \\
         Down    & $d_i = n - i + 1$                            & \verb|d <- n:1| \\
-        Cliff   & $d_i = i$ for $i < n$, \; $d_n = -n^2$       & \verb|d <- c(seq_len(n - 1), -n^2)| \\
+        Cliff   & $d_i = i$ for $i < n$, \; $x_n = -n^2$       & \verb|d <- c(seq_len(n - 1), -n^2)| \\
         Labels  & $d_i = t_i - L_i$                            & \verb|d <- sort(runif(n, 0, 2 * n)) - L| \\
         Normal  & $d_i \sim \mathcal{N}(0, 1)$                 & \verb|d <- rnorm(n)| \\
         \bottomrule
@@ -273,9 +301,9 @@ In Algorithm~\ref{alg:pava-pos}, the data given to PAVA are $d = t - L$, a vecto
 
 We used these data-generating functions for the following reasons: 
 \begin{itemize}
-    \item \textbf{Up-down:} a first half without violations followed by a decreasing second half, to catch algorithms that are slow at reaching back into blocks they had already accepted. For labels, this is a plot where the first half of the labels are far apart, and the second half all overlap
-    \item \textbf{Up:} usually the best case, as the data is already in order and there are no merges to do. For labels, this is a plot where the targets are further apart than the label sizes, so no labels overlap, and each label is drawn at its target
-    \item \textbf{Down:} usually the worst case, as everything is a violation (when you walk forward) and you end up with a single block. For some functions, such as \texttt{stats::isoreg()}, it is instead the best case scenario (as a single scan forward over the remaining values finds the whole block at once). For labels, this is a plot where all the targets are nearly equal, so every label overlaps its neighbors, and all the labels are stacked in a single block
+    \item \textbf{Up-down:} a first half without violations followed by a decreasing second half, to catch algorithms that are slow at reaching back into blocks they had already accepted. For labels, this is a plot where the first half of the labels are far apart, and the second half all overlap.
+    \item \textbf{Up:} usually the best case, as the data is already in order and there are no merges to do. For labels, this is a plot where the targets are further apart than the label sizes, so no labels overlap, and each label is drawn at its target.
+    \item \textbf{Down:} usually the worst case, as everything is a violation (when you walk forward) and you end up with a single block. For some functions, such as \texttt{stats::isoreg()}, it is instead the best case scenario (as a single scan forward over the remaining values finds the whole block at once). For labels, this is a plot where all the targets are nearly equal, so every label overlaps its neighbors, and all the labels are stacked in a single block.
     \item \textbf{Cliff:} increasing data with a single very low final value, which forces all existing blocks to merge at once. It was originally meant to catch algorithms that could be programmed in an unsafe way, such as \texttt{sandwich::pava.blocks()}, which produces a stack overflow with it starting around $n = 2500$
     \item \textbf{Labels:} the data of the label position problem, as given to PAVA in Algorithm~\ref{alg:pava-pos}. The target positions $t_1\leq\cdots\leq t_n$ are drawn uniformly between $0$ and $2n$ and sorted, and $L = \texttt{cumsum}(\allowbreak\underline B+h_1, h_1+h_2, \dots, h_{n-1}+h_n)$ as in Algorithm~\ref{alg:pava-pos}, with $\underline B = 0$ and half sizes $h_i = 0.5$ (in \textsf{R}, \verb|L <- cumsum(c(0, h[-n]) + h)| with \verb|h <- rep(0.5, n)|). It represents the kind of data PAVA is used on for label positions
     \item \textbf{Normal:} random, unstructured data, as a stand-in for the average case.
@@ -285,7 +313,7 @@ We used these data-generating functions for the following reasons:
 \label{sec:errors}
 
 \begin{itemize}
-    \item The \texttt{sandwich::pava.blocks()} function, with the \textbf{cliff} dataset, as described earlier, produces a stack overflow (\texttt{Error: node stack overflow}) from around $n=2500$.
+    \item The \texttt{sandwich::pava.blocks()} function, with the \textbf{cliff} dataset, as described earlier, produces a stack overflow (\texttt{Error: node stack overflow}) from around $n = 2500$.
     \item Both the \texttt{UniIsoRegression::reg\_1d} and \texttt{monotone::legacy(13)} (the latter being an implementation of the earlier in the \texttt{monotone} package) have errors:
     \begin{itemize}
         \item The original version seems to count the first element twice whenever a pooled block reaches the start of the vector. This seems to be corrected in the \texttt{monotone::legacy} function, but makes the original wrong whenever a pooled block reaches the first element. For example, with $d = (3, 1)$, it returns $(2.33, 2.33)$ instead of $(2, 2)$.
@@ -307,7 +335,7 @@ A function that is fast on one kind of data can therefore be slow on another, an
 % Code: https://github.com/D4EM3ON/pool-party/blob/a783e61b568241412053ca6e711e0adc97f68c25/src/_report/plots.r#L97-L115
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\linewidth]{figure-up-down-ref.png}
+    \includegraphics[width=0.8\linewidth]{figures/figure-up-down-ref.png}
     \caption{\centering Time of three functions on the \textbf{down} and \textbf{up} datasets, with linear ($n$) and quadratic ($n^2$) reference complexities. \texttt{Iso::pava()} is linear in time on \textbf{up} and quadratic on \textbf{down}, \texttt{stats::isoreg()} is the opposite, and \texttt{monotone::monotone()} is linear on both.}
     \label{fig:best-worst}
 \end{figure}
@@ -328,7 +356,7 @@ Functions that have \texttt{monotone::legacy(k)} in parentheses have an implemen
 
 Of the three linear functions listed by \citet{de2009isotone} (\texttt{fdrtool::monoreg()}, \texttt{intcox:::\allowbreak intcox.pavaC()} and \texttt{logcondens::isoMean()}), only \texttt{fdrtool::monoreg()} is benchmarked by \citet{busing2022monotone}. We believe this is because that paper focuses on papers proposing algorithms rather than on implementations available in R.
 
-% Code: complexities read from the reference plots of make_plots(), https://github.com/D4EM3ON/pool-party/blob/a783e61b568241412053ca6e711e0adc97f68c25/src/_common/plots.r#L31-L78
+% Code: complexities read from the reference plots of make_plots(), https://github.com/D4EM3ON/pool-party/blob/a783e61b568241412053ca6e711e0adc97f68c25/src/_common/plots.r#L31-L78 - this is how the plot is made, it is then run and the value is extracted from every plot in every function
 \begin{table}[H]
     \centering
     \rowcolors{4}{gray!12}{white}
@@ -379,12 +407,15 @@ Of the three linear functions listed by \citet{de2009isotone} (\texttt{fdrtool::
         $^{1}$ Not a PAVA implementation: uses dynamic programming.
 
         $^{2}$ Has errors on some data, see Section~\ref{sec:errors}.
+
+        
+        TODO delete or move to regular text or caption
     }
 \end{table}
 
 \subsection{Implementation details of the linear functions}
 
-Table~\ref{tab:busing-extended} extends Table 2 of \citet{busing2022monotone}, which describes the implementation details of each function, and is restricted here to the functions that are linear in both space and time on every dataset. The functions above the middle rule were already described in \citet{busing2022monotone}, and their rows are taken from that paper. The functions below it are the ones we added.
+Table~\ref{tab:busing-extended} extends Table 2 of \citet{busing2022monotone}, which describes the implementation details of each function, and is restricted here to the functions that are linear in both space and time on every dataset. The functions above the middle rule were already described in \citet{busing2022monotone}, and their rows are taken from that paper (TODO add column for revised up/down?? TODO remove Direct updates since it is always No??). The functions below it are the ones we added.
 
 We use the notation of \citet{busing2022monotone} for the Checks columns, which give the scope of the violation checks in each direction as the algorithm goes through the data sequentially. Forward (up) is the direction in which the algorithm advances, toward the elements it has not processed yet, and backward (down) is toward the elements it has already processed, whichever end of the data it starts from. $0$ means that no check is done in that direction, $1$ means that only the neighboring element is checked, and $k$ means that the check extends to multiple neighboring elements, as many as needed to eliminate all the violations in that direction. For example, a function with $1$ forward and $k$ backward checks for a violation with the next element and, if there is one, immediately eliminates all the backward violations it creates.
 
@@ -418,13 +449,15 @@ We use the notation of \citet{busing2022monotone} for the Checks columns, which 
         All functions here were implemented in our \href{https://github.com/tdhock/monotone.iterations}{\texttt{monotone.iterations}} library, an extension from the original \texttt{monotone}. We have not added to this table either \texttt{logcondens::isoMean()} or \texttt{orthoMTL::nnmaxheap\_C()}, as we have not implemented them in this package.
 
         $^{1}$ The original \texttt{directlabels::isoreg\_dp()} does not allow weights. This row describes \texttt{isoreg\_dp\_weights()}, the weighted C version of it in our \href{https://github.com/tdhock/monotone.iterations}{\texttt{monotone.iterations}}.
+
+        
+        TODO delete or move to regular text or caption
     }
 \end{table}
 
 \subsection{Detailed results of the linear functions}
 
 The next table presents the detailed results of the linear functions in terms of time efficiency across the different datasets. The table shows the largest $n$ each function can handle in 0.01 seconds. A bigger value indicates higher values reached for that time limit, and is therefore better.
-
 
 % Code: https://github.com/D4EM3ON/pool-party/blob/a783e61b568241412053ca6e711e0adc97f68c25/src/_report/tables.r#L15-L26
 \begin{table}[H]
@@ -456,6 +489,8 @@ The next table presents the detailed results of the linear functions in terms of
         Overall is computed on the average of the six datasets at each $n$, and is not the average of the six columns.
 
         Times are averaged over 10 runs.
+
+        TODO delete or move to regular text or caption
     }
 \end{table}
 
@@ -468,12 +503,13 @@ We can see this in the following graphic, which shows the time of the \texttt{lo
 % Code: https://github.com/D4EM3ON/pool-party/blob/a783e61b568241412053ca6e711e0adc97f68c25/src/_report/plots.r#L157-L168
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.8\linewidth]{figure-linear-ref.png}
+    \includegraphics[width=0.8\linewidth]{figures/figure-linear-ref.png}
     \caption{\centering Time of \texttt{logcondens::isoMean()}, \texttt{fdrtool::monoreg()} and \texttt{monotone::monotone()} on the \textbf{labels} dataset, with a linear ($n$) reference complexity. The grey line is the limit of 0.01 seconds used in Table~\ref{tab:best-n}.}
     \label{fig:linear-labels}
 \end{figure}
 
 \subsection{Realistic numbers of labels}
+
 The previous results are for large $n$. However, a plot rarely has more than 100 labels. The next table therefore shows the time that each function takes on our \textbf{labels} dataset for $n \in \{2, 11, 101\}$.
 
 % Code: https://github.com/D4EM3ON/pool-party/blob/a783e61b568241412053ca6e711e0adc97f68c25/src/_report/tables.r#L30-L41
@@ -531,7 +567,9 @@ We reframed label position optimization as an isotonic regression and compared t
 
 Several limits are left for future work. The linearity of \texttt{monotone::monotone()} is established empirically, and a formal proof would be of interest. Memory allocated directly in C is not measured empirically, so the space complexities should be verified by reading the source code of every function, as we did for the functions of Table~\ref{tab:busing-extended}. Our \texttt{monotone.iterations} package counts the iterations of each implementation, which could be compared to a theoretical minimum number of iterations on a given dataset. Finally, \texttt{monotone::monotone()} could be used for label positions in directlabels and animint2. This change is optional for typical plots, where the previous method is already fast enough, but it would allow these packages to scale to plots with many more labels.
 
+
 \appendix
+
 \section{Function versions}
 
 These are the versions of the functions we have used, as so to easily reproduce the results we have presented here.

@@ -66,7 +66,7 @@ label_plot <- function(target, half_size, bounds, box, curve_x, vertical) {
 # Write the figure as TikZ code, which is input by latex/article/report.tex
 save_tikz <- function(name, ...) {
   tikzDevice::tikz(
-    paste0("latex/article/figure-label-notation-", name, ".tex"),
+    paste0("latex/article/figures/figure-label-notation-", name, ".tex"),
     width = 3.1, height = 2.5
   )
   print(label_plot(...))
