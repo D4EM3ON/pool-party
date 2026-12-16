@@ -32,6 +32,7 @@ To ensure that the labels are readable, they should not overlap each other, and 
 A previous solution to this label position optimization problem involves quadratic programming, which is cubic time and quadratic space in the number of labels.
 We propose a new solution method, which involves a change of variables, reframing the problem as an isotonic regression, for which numerous efficient solvers exist.
 We provide detailed comparisons of these previous solvers, in term of theoretical and empirical time and space complexity.
+Among the 25 functions that we compare on six simulated datasets, eleven are linear in time and space, and we recommend \texttt{monotone::monotone()}, which is the most efficient overall.
 Our new algorithm has improved time and space complexity, asymptotically linear, $O(n)$ for $n$ labels.
 \end{abstract} 
 
@@ -99,6 +100,7 @@ The other $n-1$ constraints ensure that adjacent labels do not overlap each othe
 In this section, we describe the previous and proposed methods for solving the label position optimization problem~(\ref{eq:label-pos}).
 
 \subsection{Previous solution using quadratic programming}
+
 Figure~\ref{fig:label-notation} illustrates the data and optimization variables of problem~(\ref{eq:label-pos}), for $n=3$ labels.
 
 \begin{figure}[H]
@@ -108,8 +110,7 @@ Figure~\ref{fig:label-notation} illustrates the data and optimization variables 
         \begin{tikzpicture}[x=1cm,y=1cm]
             % plotting area and bounds
             \draw (0,0) rectangle (6,4.5);
-            \foreach \b/\name in {0.4/\underline B, 5.6/\overline B} {
-                \draw[dashed,gray] (\b,0) -- (\b,4.5);
+            \foreach \b/\name in {0/\underline B, 6/\overline B} {
                 \draw (\b,0) -- (\b,-0.12) node[below] {$\name$};
             }
             % labels: center, half size, target, curve start, controls
@@ -136,8 +137,7 @@ Figure~\ref{fig:label-notation} illustrates the data and optimization variables 
         \begin{tikzpicture}[x=1cm,y=1cm]
             % plotting area and bounds
             \draw (0,0) rectangle (6,4.5);
-            \foreach \b/\name in {0.4/\underline B, 4.1/\overline B} {
-                \draw[dashed,gray] (0,\b) -- (6,\b);
+            \foreach \b/\name in {0/\underline B, 4.5/\overline B} {
                 \draw (0,\b) -- (-0.12,\b) node[left] {$\name$};
             }
             % labels: center, half size, target, curve end, controls
@@ -158,7 +158,7 @@ Figure~\ref{fig:label-notation} illustrates the data and optimization variables 
         \end{tikzpicture}
         \caption{Vertical}
     \end{subfigure}
-    \caption{\centering Label position optimization for $n=3$ labels aligned horizontally (a) or vertically (b). Each label $i$ is a box of half-size $h_i$ centered at $x_i$ (green dot), which should be as close as possible to the target $t_i$ (black dot at the end of the curve), without overlapping the other labels nor going outside of the bounds $\underline B,\overline B$ (dashed lines).}
+    \caption{\centering Label position optimization for $n=3$ labels aligned horizontally (a) or vertically (b). Each label $i$ is a box of half-size $h_i$ centered at $x_i$ (green dot), which should be as close as possible to the target $t_i$ (black dot at the end of the curve), without overlapping the other labels nor going outside of the bounds $\underline B,\overline B$ (the limits of the plotting area).}
     \label{fig:label-notation}
 \end{figure}
 
@@ -256,6 +256,8 @@ Therefore, after computing $w$, we compute $v = [ v_1, \dots, v_n ]$ with
 
 After computing the bounded isotonic regression solution $v$, the solution to~(\ref{eq:label-pos}) is computed via $x=v+L$.
 Algorithm~\ref{alg:pava-pos} summarizes the solution method.
+Its \texttt{BoundedPAVA} step can use any implementation of PAVA, followed by the thresholding above.
+Section~\ref{sec:solver} compares the existing implementations, in order to choose one.
 
 \begin{algorithm}
 \begin{algorithmic}
@@ -269,27 +271,25 @@ Algorithm~\ref{alg:pava-pos} summarizes the solution method.
 \end{algorithm}
 
 
-\section{Justin}
+\section{Choosing an isotonic regression solver for label positions}
+\label{sec:solver}
 
+\subsection{Candidate functions}
 
-\subsection{Background}
-
-Many implementations of isotonic regression exist. The goal of this analysis is to find out which of them are the most efficient, so that the right one is used.
+Algorithm~\ref{alg:pava-pos} requires a function that computes an isotonic regression, and many implementations exist. The goal of this section is to find out which of them are the most efficient, so that the right one is used to compute label positions.
 
 The choice matters, as these implementations do not all perform the same. Some are faster than others on every kind of data, while others are fast on some datasets and slow on others, depending on the structure of the input. Figure~\ref{fig:complexity-worst} illustrates this with three functions on the same dataset: \texttt{monotone::monotone()}, which is always linear in time, \texttt{stats::isoreg()}, which is quadratic in time in its worst case, and \texttt{quadprog::solve.QP()}, which is cubic in time. 
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\linewidth]{figure-complexity-worst-ref.png}
-    \caption{\centering Space (left) and time (right) of \texttt{monotone::monotone()}, \texttt{stats::isoreg()} and \texttt{quadprog::solve.QP()} on the \textbf{up} dataset, with linear ($N$), quadratic ($N^2$) and cubic ($N^3$) reference complexities.}
+    \caption{\centering Space (left) and time (right) of \texttt{monotone::monotone()}, \texttt{stats::isoreg()} and \texttt{quadprog::solve.QP()} on the \textbf{up} dataset, with linear ($n$), quadratic ($n^2$) and cubic ($n^3$) reference complexities.}
     \label{fig:complexity-worst}
 \end{figure}
 
 
-\subsection{Analysis}
-
-\subsubsection{Data used}
-The algorithm comparisons that are shown in the next few graphs use data that are generated using 6 different methods. They are as follows:
+\subsection{Simulated data}
+In Algorithm~\ref{alg:pava-pos}, the data given to PAVA are $d = t - L$, a vector of size $n$, the number of labels. The algorithm comparisons that are shown in the next few graphs use data $d$ that are generated using 6 different methods. They are as follows:
 
 \begin{table}[H]
     \centering
@@ -297,11 +297,12 @@ The algorithm comparisons that are shown in the next few graphs use data that ar
         \toprule
         Description & Equation & \textsf{R} code \\
         \midrule
-        Up-down & $x_i = \min(i,\, n - i + 1)$                 & \verb|x <- c(1:(n / 2), (n / 2):1)| \\
-        Up      & $x_i = i$                                    & \verb|x <- 1:n| \\
-        Down    & $x_i = n - i + 1$                            & \verb|x <- n:1| \\
-        Cliff   & $x_i = i$ for $i < n$, \; $x_n = -n^2$       & \verb|x <- c(seq_len(n - 1), -n^2)| \\
-        Labels  & $x_i = t_i - L_i$                            & \verb|x <- sort(runif(n, 0, 2 * n)) - L| \\        Normal  & $x_i \sim \mathcal{N}(0, 1)$                 & \verb|x <- rnorm(n)| \\
+        Up-down & $d_i = \min(i,\, n - i + 1)$                 & \verb|d <- c(1:(n / 2), (n / 2):1)| \\
+        Up      & $d_i = i$                                    & \verb|d <- 1:n| \\
+        Down    & $d_i = n - i + 1$                            & \verb|d <- n:1| \\
+        Cliff   & $d_i = i$ for $i < n$, \; $d_n = -n^2$       & \verb|d <- c(seq_len(n - 1), -n^2)| \\
+        Labels  & $d_i = t_i - L_i$                            & \verb|d <- sort(runif(n, 0, 2 * n)) - L| \\
+        Normal  & $d_i \sim \mathcal{N}(0, 1)$                 & \verb|d <- rnorm(n)| \\
         \bottomrule
     \end{tabular}
     \caption{Data-generating functions}
@@ -310,27 +311,27 @@ The algorithm comparisons that are shown in the next few graphs use data that ar
 
 We used these data-generating functions for the following reasons: 
 \begin{itemize}
-    \item \textbf{Up-down:} a first half without violations followed by a decreasing second half, to catch algorithms that are slow at reaching back into blocks they had already accepted
-    \item \textbf{Up:} usually the best case, as the data is already in order and there are no merges to do
-    \item \textbf{Down:} usually the worst case, as everything is a violation (when you walk forward) and you end up with a single block. For some functions, such as \texttt{stats::isoreg()}, it is instead the best case scenario (as a single scan forward over the remaining values finds the whole block at once)
-    \item \textbf{Cliff:} increasing data with a single very low final value, which forces all existing blocks to merge at once. It was originally meant to catch algorithms that could be programmed in an unsafe way, such as \texttt{sandwich::pava.blocks()}, which produces a stack overflow with it starting around N = 2500
+    \item \textbf{Up-down:} a first half without violations followed by a decreasing second half, to catch algorithms that are slow at reaching back into blocks they had already accepted. For labels, this is a plot where the first half of the labels are far apart, and the second half all overlap
+    \item \textbf{Up:} usually the best case, as the data is already in order and there are no merges to do. For labels, this is a plot where the targets are further apart than the label sizes, so no labels overlap, and each label is drawn at its target
+    \item \textbf{Down:} usually the worst case, as everything is a violation (when you walk forward) and you end up with a single block. For some functions, such as \texttt{stats::isoreg()}, it is instead the best case scenario (as a single scan forward over the remaining values finds the whole block at once). For labels, this is a plot where all the targets are nearly equal, so every label overlaps its neighbors, and all the labels are stacked in a single block
+    \item \textbf{Cliff:} increasing data with a single very low final value, which forces all existing blocks to merge at once. It was originally meant to catch algorithms that could be programmed in an unsafe way, such as \texttt{sandwich::pava.blocks()}, which produces a stack overflow with it starting around $n = 2500$
     \item \textbf{Labels:} the data of the label position problem, as given to PAVA in Algorithm~\ref{alg:pava-pos}. The target positions $t_1\leq\cdots\leq t_n$ are drawn uniformly between $0$ and $2n$ and sorted, and $L = \texttt{cumsum}(\allowbreak\underline B+h_1, h_1+h_2, \dots, h_{n-1}+h_n)$ as in Algorithm~\ref{alg:pava-pos}, with $\underline B = 0$ and half sizes $h_i = 0.5$ (in \textsf{R}, \verb|L <- cumsum(c(0, h[-n]) + h)| with \verb|h <- rep(0.5, n)|). It represents the kind of data PAVA is used on for label positions
     \item \textbf{Normal:} random, unstructured data, as a stand-in for the average case.
 \end{itemize}
 
-\subsubsection{Errors seen while testing}
+\subsection{Errors seen while testing}
 \label{sec:errors}
 
 \begin{itemize}
-    \item The \texttt{sandwich::pava.blocks()} function, with the \textbf{cliff} dataset, as described earlier, produces a stack overflow (\texttt{Error: node stack overflow}) from around $N=2500$.
+    \item The \texttt{sandwich::pava.blocks()} function, with the \textbf{cliff} dataset, as described earlier, produces a stack overflow (\texttt{Error: node stack overflow}) from around $n=2500$.
     \item Both the \texttt{UniIsoRegression::reg\_1d} and \texttt{monotone::legacy(13)} (the latter being an implementation of the earlier in the \texttt{monotone} package) have errors:
     \begin{itemize}
-        \item The original version seems to count the first element twice whenever a pooled block reaches the start of the vector. This seems to be corrected in the \texttt{monotone::legacy} function, but makes the original wrong whenever a pooled block reaches the first element. For example, with $x = (3, 1)$, it returns $(2.33, 2.33)$ instead of $(2, 2)$.
-        \item The legacy version initializes a vector with all zeros, (\texttt{mean\_vec}) and never sets it out to what it is supposed to be originally (\texttt{x}). This causes values that are already in order, in some cases, to be pooled together, becoming wrong whenever the data has values that should not be pooled. For example, with $x = (1, 3)$, which is already in order, it returns $(2, 2)$ instead of $(1, 3)$.
+        \item The original version seems to count the first element twice whenever a pooled block reaches the start of the vector. This seems to be corrected in the \texttt{monotone::legacy} function, but makes the original wrong whenever a pooled block reaches the first element. For example, with $d = (3, 1)$, it returns $(2.33, 2.33)$ instead of $(2, 2)$.
+        \item The legacy version initializes a vector with all zeros, (\texttt{mean\_vec}) and never sets it out to what it is supposed to be originally (\texttt{x}). This causes values that are already in order, in some cases, to be pooled together, becoming wrong whenever the data has values that should not be pooled. For example, with $d = (1, 3)$, which is already in order, it returns $(2, 2)$ instead of $(1, 3)$.
     \end{itemize}
 \end{itemize}
 
-\subsubsection{Best and worst cases depending on the data}
+\subsection{Best and worst cases depending on the data}
 
 The best and worst cases for different functions are not necessarily reached on the same data. Two functions that are both quadratic in the worst case can have opposite best and worst cases, as shown in Figure~\ref{fig:best-worst}:
 \begin{itemize}
@@ -344,17 +345,17 @@ A function that is fast on one kind of data can therefore be slow on another, an
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\linewidth]{figure-up-down-ref.png}
-    \caption{\centering Time of three functions on the \textbf{down} and \textbf{up} datasets, with linear ($N$) and quadratic ($N^2$) reference complexities. \texttt{Iso::pava()} is linear in time on \textbf{up} and quadratic on \textbf{down}, \texttt{stats::isoreg()} is the opposite, and \texttt{monotone::monotone()} is linear on both.}
+    \caption{\centering Time of three functions on the \textbf{down} and \textbf{up} datasets, with linear ($n$) and quadratic ($n^2$) reference complexities. \texttt{Iso::pava()} is linear in time on \textbf{up} and quadratic on \textbf{down}, \texttt{stats::isoreg()} is the opposite, and \texttt{monotone::monotone()} is linear on both.}
     \label{fig:best-worst}
 \end{figure}
 
-\subsubsection{Results summary}
+\subsection{Worst-case complexity}
 
-Validation here was done against \texttt{quadprog::solve.QP()}. We assume it to be the source of truth, and most results (all except the errors noted in the previous section) match this function's results. As \texttt{quadprog::\allowbreak solve.QP()} is quite slow, it only reaches sizes up to $N \approx 600$ within the time limit, so the functions are not compared on larger sizes, but we assume that if the results are equal up to that size, the next ones will be as well. These results are equal up to a tolerance of approximately $1.5\times10^{-8}$ (as we use \href{https://www.rdocumentation.org/packages/base/versions/3.6.2/topics/all.equal}{all.equal} to compare).
+Validation here was done against \texttt{quadprog::solve.QP()}. We assume it to be the source of truth, and most results (all except the errors noted in Section~\ref{sec:errors}) match this function's results. As \texttt{quadprog::\allowbreak solve.QP()} is quite slow, it only reaches sizes up to $n \approx 600$ within the time limit, so the functions are not compared on larger sizes, but we assume that if the results are equal up to that size, the next ones will be as well. These results are equal up to a tolerance of approximately $1.5\times10^{-8}$ (as we use \href{https://www.rdocumentation.org/packages/base/versions/3.6.2/topics/all.equal}{all.equal} to compare).
 
 % TODO JUSTIN: Mention that scipy and scikit learn use the same C code (see if corresponds to R)
 
-Table~\ref{tab:complexity} shows the empirical worst-case space and time complexity of every function. The best cases are not shown, as they were all $O(N)$ in both space and time, with the exception of \texttt{quadprog::solve.QP()}, whose best case is the same as its worst case: $O(N^2)$ space and $O(N^3)$ time. The functions are separated into four categories, by worst case: cubic time and quadratic space (\texttt{quadprog::solve.QP()}), quadratic time and space, quadratic time and linear space, and linear time and space. These results are consistent with \citet{busing2022monotone}: every function reported there as $O(N^2)$ is quadratic in time in our results, and every function reported as $O(N)$ is linear.
+Table~\ref{tab:complexity} shows the empirical worst-case space and time complexity of every function. The best cases are not shown, as they were all $O(n)$ in both space and time, with the exception of \texttt{quadprog::solve.QP()}, whose best case is the same as its worst case: $O(n^2)$ space and $O(n^3)$ time. The functions are separated into four categories, by worst case: cubic time and quadratic space (\texttt{quadprog::solve.QP()}), quadratic time and space, quadratic time and linear space, and linear time and space. These results are consistent with \citet{busing2022monotone}: every function reported there as $O(n^2)$ is quadratic in time in our results, and every function reported as $O(n)$ is linear.
 
 Two of these functions are not implementations of PAVA: \texttt{quadprog::solve.QP()} is a general quadratic programming solver, and \texttt{directlabels::isoreg\_dp()} uses dynamic programming.
 
@@ -373,34 +374,34 @@ Of the three linear functions listed by \citet{de2009isotone} (\texttt{fdrtool::
         Function & de Leeuw & Busing & Space & Time \\
         & (2009) & (2022) & & \\
         \midrule
-        \texttt{quadprog::solve.QP()} & & & $N^2$ & $N^3$ \\
+        \texttt{quadprog::solve.QP()} & & & $n^2$ & $n^3$ \\
         \midrule
-        \texttt{cir::oldPAVA()} & yes & & $N^2$ & $N^2$ \\
-        \texttt{clue:::pava()} & yes & & $N^2$ & $N^2$ \\
-        \texttt{isotone::gpava()} & & & $N^2$ & $N^2$ \\
-        \texttt{SAGx::pava()} & yes & & $N^2$ & $N^2$ \\
-        \texttt{sandwich::pava.blocks()}$^{2}$ & yes & & $N^2$ & $N^2$ \\
-        \texttt{smacof:::pavasmacof()} & yes & & $N^2$ & $N^2$ \\
-        \texttt{spsurvey::isotonic()} (\texttt{monotone::legacy(7)}) & & $N^2$ & $N^2$ & $N^2$ \\
+        \texttt{cir::oldPAVA()} & yes & & $n^2$ & $n^2$ \\
+        \texttt{clue:::pava()} & yes & & $n^2$ & $n^2$ \\
+        \texttt{isotone::gpava()} & & & $n^2$ & $n^2$ \\
+        \texttt{SAGx::pava()} & yes & & $n^2$ & $n^2$ \\
+        \texttt{sandwich::pava.blocks()}$^{2}$ & yes & & $n^2$ & $n^2$ \\
+        \texttt{smacof:::pavasmacof()} & yes & & $n^2$ & $n^2$ \\
+        \texttt{spsurvey::isotonic()} (\texttt{monotone::legacy(7)}) & & $n^2$ & $n^2$ & $n^2$ \\
         \midrule
-        \texttt{amalgm()} (\texttt{monotone::legacy(3)}) & & $N^2$ & $N$ & $N^2$ \\
-        \texttt{Iso::pava()} (\texttt{monotone::legacy(6)}) & yes & $N^2$ & $N$ & $N^2$ \\
-        \texttt{linear\_pava()} (\texttt{monotone::legacy(10)}) & & $N^2$ & $N$ & $N^2$ \\
-        \texttt{pav()} (\texttt{monotone::legacy(4)}) & & $N^2$ & $N$ & $N^2$ \\
-        \texttt{smacof:::wmonreg()} (\texttt{monotone::legacy(2)}) & & $N^2$ & $N$ & $N^2$ \\
-        \texttt{stats::isoreg()} (\texttt{monotone::legacy(5)}) & yes & $N^2$ & $N$ & $N^2$ \\
+        \texttt{amalgm()} (\texttt{monotone::legacy(3)}) & & $n^2$ & $n$ & $n^2$ \\
+        \texttt{Iso::pava()} (\texttt{monotone::legacy(6)}) & yes & $n^2$ & $n$ & $n^2$ \\
+        \texttt{linear\_pava()} (\texttt{monotone::legacy(10)}) & & $n^2$ & $n$ & $n^2$ \\
+        \texttt{pav()} (\texttt{monotone::legacy(4)}) & & $n^2$ & $n$ & $n^2$ \\
+        \texttt{smacof:::wmonreg()} (\texttt{monotone::legacy(2)}) & & $n^2$ & $n$ & $n^2$ \\
+        \texttt{stats::isoreg()} (\texttt{monotone::legacy(5)}) & yes & $n^2$ & $n$ & $n^2$ \\
         \midrule
-        \texttt{directlabels::isoreg\_dp()}$^{1}$ & & & $N$ & $N$ \\
-        \texttt{fdrtool::monoreg()} (\texttt{monotone::legacy(8)}) & yes & $N$ & $N$ & $N$ \\
-        \texttt{fitm()} (\texttt{monotone::legacy(1)}) & & $N$ & $N$ & $N$ \\
-        \texttt{inplace\_pava()} (\texttt{monotone::legacy(11)}) & & $N$ & $N$ & $N$ \\
-        \texttt{intcox:::intcox.pavaC()} & yes & & $N$ & $N$ \\
-        \texttt{logcondens::isoMean()} & yes & & $N$ & $N$ \\
-        \texttt{monotone::monotone()} & & $N$ & $N$ & $N$ \\
-        \texttt{orthoMTL::nnmaxheap\_C()} & & & $N$ & $N$ \\
-        \texttt{pooled\_pava()} (\texttt{monotone::legacy(9)}) & & $N$ & $N$ & $N$ \\
-        \texttt{sffdr::monoSmooth\_pava()} & & & $N$ & $N$ \\
-        \texttt{UniIsoRegression::reg\_1d()} (\texttt{monotone::legacy(13)})$^{2}$ & & $N$ & $N$ & $N$ \\
+        \texttt{directlabels::isoreg\_dp()}$^{1}$ & & & $n$ & $n$ \\
+        \texttt{fdrtool::monoreg()} (\texttt{monotone::legacy(8)}) & yes & $n$ & $n$ & $n$ \\
+        \texttt{fitm()} (\texttt{monotone::legacy(1)}) & & $n$ & $n$ & $n$ \\
+        \texttt{inplace\_pava()} (\texttt{monotone::legacy(11)}) & & $n$ & $n$ & $n$ \\
+        \texttt{intcox:::intcox.pavaC()} & yes & & $n$ & $n$ \\
+        \texttt{logcondens::isoMean()} & yes & & $n$ & $n$ \\
+        \texttt{monotone::monotone()} & & $n$ & $n$ & $n$ \\
+        \texttt{orthoMTL::nnmaxheap\_C()} & & & $n$ & $n$ \\
+        \texttt{pooled\_pava()} (\texttt{monotone::legacy(9)}) & & $n$ & $n$ & $n$ \\
+        \texttt{sffdr::monoSmooth\_pava()} & & & $n$ & $n$ \\
+        \texttt{UniIsoRegression::reg\_1d()} (\texttt{monotone::legacy(13)})$^{2}$ & & $n$ & $n$ & $n$ \\
         \bottomrule
     \end{tabular}
     \caption{\centering Functions benchmarked, whether they are mentioned in \citet{de2009isotone} (de Leeuw) and \citet{busing2022monotone} (Busing), and their empirical worst-case space and time complexity, in $O$ notation.}
@@ -417,7 +418,7 @@ Of the three linear functions listed by \citet{de2009isotone} (\texttt{fdrtool::
     }
 \end{table}
 
-\subsubsection{Implementation details of the linear functions}
+\subsection{Implementation details of the linear functions}
 
 Table~\ref{tab:busing-extended} extends Table 2 of \citet{busing2022monotone}, which describes the implementation details of each function, and is restricted here to the functions that are linear in both space and time on every dataset. The functions above the middle rule were already described in \citet{busing2022monotone}, and their rows are taken from that paper. The functions below it are the ones we added.
 
@@ -456,10 +457,9 @@ We use the notation of \citet{busing2022monotone} for the Checks columns, which 
     }
 \end{table}
 
-\subsubsection{Detailed results of the linear functions}
+\subsection{Detailed results of the linear functions}
 
-The next table presents the detailed results of the linear functions in terms of time efficiency across the different datasets. The table shows the largest $N$ each function can handle in 0.01 seconds. A bigger value indicates higher values reached for that time limit, and is therefore better.
-
+The next table presents the detailed results of the linear functions in terms of time efficiency across the different datasets. The table shows the largest $n$ each function can handle in 0.01 seconds. A bigger value indicates higher values reached for that time limit, and is therefore better.
 
 \begin{table}[H]
     \centering
@@ -483,11 +483,11 @@ The next table presents the detailed results of the linear functions in terms of
         \texttt{logcondens::isoMean()} & 21\,674 & 29\,501 & 27\,649 & 20\,109 & 23\,066 & 19\,356 & 23\,014 \\
         \bottomrule
     \end{tabular}
-    \caption{\centering Largest $N$ that each function of Table~\ref{tab:busing-extended} can process in 0.01 seconds, on every dataset of Table~\ref{tab:generators}. Functions are sorted by the overall $N$, with the best at the top.}
+    \caption{\centering Largest $n$ that each function of Table~\ref{tab:busing-extended} can process in 0.01 seconds, on every dataset of Table~\ref{tab:generators}. Functions are sorted by the overall $n$, with the best at the top.}
     \label{tab:best-n}
     \captionsetup{font=footnotesize}
     \caption*{
-        Overall is computed on the average of the six datasets at each $N$, and is not the average of the six columns.
+        Overall is computed on the average of the six datasets at each $n$, and is not the average of the six columns.
 
         Times are averaged over 10 runs.
     }
@@ -502,12 +502,12 @@ We can see this in the following graphic, which shows the time of the \texttt{lo
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\linewidth]{figure-linear-ref.png}
-    \caption{\centering Time of \texttt{logcondens::isoMean()}, \texttt{fdrtool::monoreg()} and \texttt{monotone::monotone()} on the \textbf{labels} dataset, with a linear ($N$) reference complexity. The grey line is the limit of 0.01 seconds used in Table~\ref{tab:best-n}.}
+    \caption{\centering Time of \texttt{logcondens::isoMean()}, \texttt{fdrtool::monoreg()} and \texttt{monotone::monotone()} on the \textbf{labels} dataset, with a linear ($n$) reference complexity. The grey line is the limit of 0.01 seconds used in Table~\ref{tab:best-n}.}
     \label{fig:linear-labels}
 \end{figure}
 
-\subsubsection{Labels application}
-So, all of this is nice and interesting. However, how does this actually hold up against real-world labels, where their count will rarely go above 100? This is the goal of the next table, to show the time it takes each function on our \textbf{labels} dataset over $N \in \{2, 11, 101\}$
+\subsection{Realistic numbers of labels}
+The previous results are for large $n$. However, a plot rarely has more than 100 labels. The next table therefore shows the time that each function takes on our \textbf{labels} dataset for $n \in \{2, 11, 101\}$.
 
 \begin{table}[H]
     \centering
@@ -515,7 +515,7 @@ So, all of this is nice and interesting. However, how does this actually hold up
     \rowcolors{3}{gray!12}{white}
     \begin{tabular}{@{}lrrr@{}}
         \toprule
-        Function & $N = 2$ & $N = 11$ & $N = 101$ \\
+        Function & $n = 2$ & $n = 11$ & $n = 101$ \\
         \midrule
         \texttt{monotone::monotone()} & 1.39 & 1.49 & 1.91 \\
         \texttt{UniIsoRegression::reg\_1d()} & 1.77 & 1.78 & 2.33 \\
@@ -532,28 +532,30 @@ So, all of this is nice and interesting. However, how does this actually hold up
         \texttt{quadprog::solve.QP()} & 9.50 & 11.68 & 884.25 \\
         \bottomrule
     \end{tabular}
-    \caption{\centering Time, in microseconds, that each function of Table~\ref{tab:busing-extended} (as well as \texttt{quadprog::solve.QP()}) takes on the \textbf{labels} dataset for small $N$. Functions are sorted by the time at $N = 101$, with the best at the top.}
+    \caption{\centering Time, in microseconds, that each function of Table~\ref{tab:busing-extended} (as well as \texttt{quadprog::solve.QP()}) takes on the \textbf{labels} dataset for small $n$. Functions are sorted by the time at $n = 101$, with the best at the top.}
     \label{tab:labels-small-n}
     \captionsetup{font=footnotesize}
     \caption*{Times are the median time, averaged over 10 runs.}
 \end{table}
 
-The time of a function can be seen as a fixed cost per call plus a cost per element. For large $N$, only the cost per element matters, while for the small $N$ of this table, the fixed cost dominates. This explains why the ranking is not the same as in Table~\ref{tab:best-n}, even though \texttt{monotone::monotone()} remains the fastest in both.
+The time of a function can be seen as a fixed cost per call plus a cost per element. For large $n$, only the cost per element matters, while for the small $n$ of this table, the fixed cost dominates. This explains why the ranking is not the same as in Table~\ref{tab:best-n}, even though \texttt{monotone::monotone()} remains the fastest in both.
 
-\texttt{directlabels::isoreg\_dp()}, second overall for large $N$, is only seventh here, taking about twice the time of \texttt{monotone::monotone()}: it has a low cost per element but a higher fixed cost. \texttt{UniIsoRegression::\allowbreak reg\_1d()} is the opposite, going from middle-of-pack to second. \texttt{fdrtool::monoreg()} is the extreme case of a fixed cost: its time barely changes between $N = 2$ and $N = 101$, but is more than ten times that of \texttt{monotone::monotone()}.
+\texttt{directlabels::isoreg\_dp()}, second overall for large $n$, is only seventh here, taking about twice the time of \texttt{monotone::monotone()}: it has a low cost per element but a higher fixed cost. \texttt{UniIsoRegression::\allowbreak reg\_1d()} is the opposite, going from middle-of-pack to second. \texttt{fdrtool::monoreg()} is the extreme case of a fixed cost: its time barely changes between $n = 2$ and $n = 101$, but is more than ten times that of \texttt{monotone::monotone()}.
 
-\texttt{orthoMTL::nnmaxheap\_C()} and \texttt{logcondens::isoMean()} behave differently: they are not far from the other functions at $N = 2$, but they already multiply their time by 5 and 18 at $N = 101$, where they are the slowest of the linear functions. They are the two functions of Table~\ref{tab:busing-extended} written in \textsf{R}, and their cost per element is high enough to show even for a hundred elements.
+\texttt{orthoMTL::nnmaxheap\_C()} and \texttt{logcondens::isoMean()} behave differently: they are not far from the other functions at $n = 2$, but they already multiply their time by 5 and 18 at $n = 101$, where they are the slowest of the linear functions. They are the two functions of Table~\ref{tab:busing-extended} written in \textsf{R}, and their cost per element is high enough to show even for a hundred elements.
 
-\texttt{quadprog::solve.QP()}, which is cubic in time, is added to the table for comparison. It is already the second slowest at $N = 2$ and $N = 11$, and at $N = 101$ it takes almost a millisecond, about 19 times the time of the slowest linear function.
+\texttt{quadprog::solve.QP()}, which is cubic in time, is added to the table for comparison. It is already the second slowest at $n = 2$ and $n = 11$, and at $n = 101$ it takes almost a millisecond, about 19 times the time of the slowest linear function.
 
-In practice, every linear function takes less than 50 microseconds at $N = 101$, so for the number of labels we usually have in a plot, the choice between them makes very little difference in absolute time.
+In practice, every linear function takes less than 50 microseconds at $n = 101$, so for the number of labels we usually have in a plot, the choice between them makes very little difference in absolute time.
+
+\section{Discussion and conclusion}
 
 \subsection{Recommendation}
-Considering all these results, we recommend using \texttt{monotone::monotone()} for all isotonic regression tasks, as it consistently shows the best performance across different datasets and problem sizes. According to Table~\ref{tab:busing-extended}, it is also amongst the functions that takes the least memory. It is therefore the function we recommend as the PAVA of Algorithm~\ref{alg:pava-pos}.
+Considering all these results, we recommend using \texttt{monotone::monotone()} to compute label positions, as it consistently shows the best performance across different datasets and problem sizes. According to Table~\ref{tab:busing-extended}, it is also amongst the functions that takes the least memory. It is therefore the function we recommend as the PAVA of Algorithm~\ref{alg:pava-pos}.
 
-This agrees with \citet{busing2022monotone}, who also ranked it first among the linear implementations he compared. The measurements and the source code also agree with each other: the three fastest functions of Table~\ref{tab:best-n} are the three of Table~\ref{tab:busing-extended} that allocate no auxiliary floats. Compared to \texttt{quadprog::solve.QP()}, the previous approach, \texttt{monotone::monotone()} is more than 450 times faster at $N = 101$ labels, and since the previous approach is cubic in time, this difference grows with the number of labels.
+This agrees with \citet{busing2022monotone}, who also ranked it first among the linear implementations he compared. The measurements and the source code also agree with each other: the three fastest functions of Table~\ref{tab:best-n} are the three of Table~\ref{tab:busing-extended} that allocate no auxiliary floats. Compared to \texttt{quadprog::solve.QP()}, the previous approach, \texttt{monotone::monotone()} is more than 450 times faster at $n = 101$ labels, and since the previous approach is cubic in time, this difference grows with the number of labels.
 
-There are two nuances to this recommendation. First, for the number of labels that we usually have in a plot, we do not observe significant differences between the linear functions: all of them take less than 50 microseconds at $N = 101$ (Table~\ref{tab:labels-small-n}), so any of them is suitable for label positions. For such a number of labels, it is not even necessary to change from the previous method: \texttt{quadprog::solve.QP()}, the slowest function (being cubic in time), takes less than a millisecond at $N = 101$, which is acceptable in most circumstances. The change matters for plots with many more labels, where the cubic time of the previous method becomes noticeable. Second, for large data that are mainly increasing, such as the \textbf{up} and \textbf{cliff} datasets, we recommend \texttt{directlabels::isoreg\_dp()} instead, as it is the fastest function on these two datasets (Table~\ref{tab:best-n}).
+There are two nuances to this recommendation. First, for the number of labels that we usually have in a plot, we do not observe significant differences between the linear functions: all of them take less than 50 microseconds at $n = 101$ (Table~\ref{tab:labels-small-n}), so any of them is suitable for label positions. For such a number of labels, it is not even necessary to change from the previous method: \texttt{quadprog::solve.QP()}, the slowest function (being cubic in time), takes less than a millisecond at $n = 101$, which is acceptable in most circumstances. The change matters for plots with many more labels, where the cubic time of the previous method becomes noticeable. Second, for large data that are mainly increasing, such as the \textbf{up} and \textbf{cliff} datasets, we recommend \texttt{directlabels::isoreg\_dp()} instead, as it is the fastest function on these two datasets (Table~\ref{tab:best-n}).
 
 \subsection{Conclusion}
 
@@ -562,9 +564,7 @@ We reframed label position optimization as an isotonic regression and compared t
 Several limits are left for future work. The linearity of \texttt{monotone::monotone()} is established empirically, and a formal proof would be of interest. Memory allocated directly in C is not measured empirically, so the space complexities should be verified by reading the source code of every function, as we did for the functions of Table~\ref{tab:busing-extended}. Our \texttt{monotone.iterations} package counts the iterations of each implementation, which could be compared to a theoretical minimum number of iterations on a given dataset. Finally, \texttt{monotone::monotone()} could be used for label positions in directlabels and animint2. This change is optional for typical plots, where the previous method is already fast enough, but it would allow these packages to scale to plots with many more labels.
 
 \appendix
-\subsection{Appendix}
-
-\subsubsection{Function versions}
+\section{Function versions}
 
 These are the versions of the functions we have used, as so to easily reproduce the results we have presented here.
 
