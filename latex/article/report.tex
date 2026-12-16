@@ -280,6 +280,8 @@ Algorithm~\ref{alg:pava-pos} requires a function that computes an isotonic regre
 
 The choice matters, as these implementations do not all perform the same. Some are faster than others on every kind of data, while others are fast on some datasets and slow on others, depending on the structure of the input. Figure~\ref{fig:complexity-worst} illustrates this with three functions on the same dataset: \texttt{monotone::monotone()}, which is always linear in time, \texttt{stats::isoreg()}, which is quadratic in time in its worst case, and \texttt{quadprog::solve.QP()}, which is cubic in time. 
 
+% Code: https://github.com/D4EM3ON/pool-party/blob/a783e61b568241412053ca6e711e0adc97f68c25/src/_report/plots.r#L132-L145
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\linewidth]{figure-complexity-worst-ref.png}
@@ -291,6 +293,7 @@ The choice matters, as these implementations do not all perform the same. Some a
 \subsection{Simulated data}
 In Algorithm~\ref{alg:pava-pos}, the data given to PAVA are $d = t - L$, a vector of size $n$, the number of labels. The algorithm comparisons that are shown in the next few graphs use data $d$ that are generated using 6 different methods. They are as follows:
 
+% Code: https://github.com/D4EM3ON/pool-party/blob/a783e61b568241412053ca6e711e0adc97f68c25/src/_common/data.r#L5-L27
 \begin{table}[H]
     \centering
     \begin{tabular}{lll}
@@ -342,6 +345,7 @@ The best and worst cases for different functions are not necessarily reached on 
 
 A function that is fast on one kind of data can therefore be slow on another, and which data is the slow one cannot be known without testing each function. For the rest of this analysis, we will particularly be interested in the functions that are linear on every dataset, which are the ones in the last category of Table~\ref{tab:complexity}. \texttt{monotone::monotone()} is one such function.
 
+% Code: https://github.com/D4EM3ON/pool-party/blob/a783e61b568241412053ca6e711e0adc97f68c25/src/_report/plots.r#L97-L115
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\linewidth]{figure-up-down-ref.png}
@@ -365,6 +369,7 @@ Functions that have \texttt{monotone::legacy(k)} in parentheses have an implemen
 
 Of the three linear functions listed by \citet{de2009isotone} (\texttt{fdrtool::monoreg()}, \texttt{intcox:::\allowbreak intcox.pavaC()} and \texttt{logcondens::isoMean()}), only \texttt{fdrtool::monoreg()} is benchmarked by \citet{busing2022monotone}. We believe this is because that paper focuses on papers proposing algorithms rather than on implementations available in R.
 
+% Code: complexities read from the reference plots of make_plots(), https://github.com/D4EM3ON/pool-party/blob/a783e61b568241412053ca6e711e0adc97f68c25/src/_common/plots.r#L31-L78
 \begin{table}[H]
     \centering
     \rowcolors{4}{gray!12}{white}
@@ -461,6 +466,8 @@ We use the notation of \citet{busing2022monotone} for the Checks columns, which 
 
 The next table presents the detailed results of the linear functions in terms of time efficiency across the different datasets. The table shows the largest $n$ each function can handle in 0.01 seconds. A bigger value indicates higher values reached for that time limit, and is therefore better.
 
+
+% Code: https://github.com/D4EM3ON/pool-party/blob/a783e61b568241412053ca6e711e0adc97f68c25/src/_report/tables.r#L15-L26
 \begin{table}[H]
     \centering
     \small
@@ -499,6 +506,7 @@ It is interesting to note that even if we previously had both \texttt{orthoMTL::
 
 We can see this in the following graphic, which shows the time of the \texttt{logcondens::isoMean()}, \texttt{fdrtool::monoreg()} and \texttt{monotone::monotone()} functions on the \textbf{labels} dataset. We used these three functions as one was the slowest overall, one was the fastest overall and one was more in the middle, to show graphically the differences (of a constant factor) between them.
 
+% Code: https://github.com/D4EM3ON/pool-party/blob/a783e61b568241412053ca6e711e0adc97f68c25/src/_report/plots.r#L157-L168
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\linewidth]{figure-linear-ref.png}
@@ -509,6 +517,7 @@ We can see this in the following graphic, which shows the time of the \texttt{lo
 \subsection{Realistic numbers of labels}
 The previous results are for large $n$. However, a plot rarely has more than 100 labels. The next table therefore shows the time that each function takes on our \textbf{labels} dataset for $n \in \{2, 11, 101\}$.
 
+% Code: https://github.com/D4EM3ON/pool-party/blob/a783e61b568241412053ca6e711e0adc97f68c25/src/_report/tables.r#L30-L41
 \begin{table}[H]
     \centering
     \small
